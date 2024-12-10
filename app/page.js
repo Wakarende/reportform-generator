@@ -1,7 +1,15 @@
 "use client";
-import Image from "next/image";
-import { AuthProvider } from "./context/AuthContext";
+import Link from "next/link";
 
-export default function Home({ Component, pageProps }) {
-  return <h1>Page</h1>;
+export default function Home() {
+  return (
+    <div className="flex flex-col items-center justify-center h-screen">
+      <h1 className="text-2xl font-bold">Welcome to the Report Generator</h1>
+      <Link href={"/login"}>
+        <button className="bg-blue-500 p-2 rounded-md text-white font-bold">
+          Get Started
+        </button>
+      </Link>
+    </div>
+  );
 }

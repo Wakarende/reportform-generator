@@ -16,8 +16,10 @@ export default function LoginPage() {
   }, [user, router]);
 
   return (
-    <div>
-      <h1>Sign In</h1>
+    <div className="flex flex-col items-center justify-center h-screen">
+      <h1 className="text-2xl font-bold">
+        Sign In to use the Report Generator
+      </h1>
       <LoginButton />
     </div>
   );

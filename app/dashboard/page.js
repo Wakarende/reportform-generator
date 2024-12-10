@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
-
+import Link from "next/link";
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -26,10 +26,20 @@ export default function DashboardPage() {
   }
 
   return (
-    <div>
-      <h1>Welcome to the Dashboard</h1>
-      <p>Logged in as: {user.email}</p>
-      <button onClick={handleSignOut}>Sign Out</button>
+    <div className="flex flex-col items-center justify-center h-screen">
+      <h1 className="text-2xl font-bold">Dashboard</h1>
+      <p className="mb-4">Welcome: {user.email}</p>
+
+      <Link href={"/report"} className="mb-4">
+        <p className="text-blue-500 font-bold hover:underline">Create Report</p>
+      </Link>
+
+      <button
+        onClick={handleSignOut}
+        className="bg-blue-500 text-white font-bold p-2 rounded-md"
+      >
+        Sign Out
+      </button>
     </div>
   );
 }
