@@ -1,68 +1,17 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { getApp } from "firebase/app";
+import { getFirestore, collection, getDocs } from "firebase/firestore";
+
 import {
   Document,
   Page,
   Text,
   View,
   StyleSheet,
+  Image,
   PDFDownloadLink,
 } from "@react-pdf/renderer";
-
-// const styles = StyleSheet.create({
-//   page: { padding: 30 },
-//   title: { fontSize: 24, marginBottom: 10 },
-//   section: { margin: 10, padding: 10 },
-//   text: { fontSize: 12, marginBottom: 5 },
-// });
-
-// const MyDocument = ({ data }) => {
-//   // If data is not defined, return an empty document or a placeholder
-//   if (!data) {
-//     return (
-//       <Document>
-//         <Page size="A4" style={styles.page}>
-//           <Text>No data available to generate PDF.</Text>
-//         </Page>
-//       </Document>
-//     );
-//   }
-
-//   return (
-//     <Document>
-//       <Page size="A4" style={styles.page}>
-//         <Text style={styles.title}>Music Lesson Report</Text>
-//         <View style={styles.section}>
-//           <Text style={styles.text}>Student Name: {data.studentName}</Text>
-//           <Text style={styles.text}>Tutor Group: {data.tutorGroup}</Text>
-//           <Text style={styles.text}>Instrument: {data.instrument}</Text>
-//           <Text style={styles.text}>Total Sessions: {data.totalSessions}</Text>
-//           <Text style={styles.text}>
-//             Attended Sessions: {data.attendedSessions}
-//           </Text>
-//         </View>
-//         <View style={styles.section}>
-//           <Text style={styles.text}>Punctuality: {data.punctuality}</Text>
-//           <Text style={styles.text}>
-//             Care of Instrument: {data.careOfInstrument}
-//           </Text>
-//           <Text style={styles.text}>
-//             Practice Frequency: {data.practiceFrequency}
-//           </Text>
-//           <Text style={styles.text}>Pitch Accuracy: {data.pitchAccuracy}</Text>
-//           <Text style={styles.text}>Rhythm: {data.rhythm}</Text>
-//           <Text style={styles.text}>Performance: {data.performance}</Text>
-//           <Text style={styles.text}>
-//             Creative Potential: {data.creativePotential}
-//           </Text>
-//         </View>
-//         <View style={styles.section}>
-//           <Text style={styles.text}>Tutor's Comment: {data.tutorComment}</Text>
-//         </View>
-//       </Page>
-//     </Document>
-//   );
-// };
 
 const styles = StyleSheet.create({
   page: {
@@ -123,6 +72,13 @@ const MyDocument = ({ data }) => (
     <Page size="A4" style={styles.page}>
       {/* Header Section */}
       <View style={styles.header}>
+        {data.logo && (
+          <Image
+            src={data.logo}
+            style={{ height: 50, width: 50, marginBottom: 10 }}
+            alt="School Logo"
+          />
+        )}
         <Text style={styles.title}>MUSIC INSTRUMENT TUITION REPORT</Text>
         <View style={styles.section}>
           <Text>
@@ -191,15 +147,33 @@ const MyDocument = ({ data }) => (
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text>Tutor: Yvonne Mutemi</Text>
+        <Text>Tutor: Tutor's Name</Text>
       </View>
     </Page>
   </Document>
 );
 
-// export default MyDocument;
-
 export default function ReportForm() {
+  //firebase
+  const db = getFirestore(getApp());
+
+  useEffect(() => {
+    const fetchSchools = async () => {
+      const schoolsCollection = collection(db, "schools");
+      const schoolsSnapshot = await getDocs(schoolsCollection);
+      const schoolsList = schoolsSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+      setSchools(schoolsList); // Set the fetched schools to state
+      console.log("Fetched schools:", schoolsList);
+    };
+    fetchSchools();
+  }, []);
+
+  const [schools, setSchools] = useState([]);
+  const [selectSchool, setSelectSchool] = useState(null);
+
   const [formData, setFormData] = useState({
     studentName: "",
     tutorGroup: "",
@@ -228,11 +202,19 @@ export default function ReportForm() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    console.log("Form submitted!"); // Debug log
     setError(null);
 
     try {
+      const school = schools.find((s) => s.id === selectSchool);
+      if (!school) {
+        throw new Error("No school selected");
+      }
+
       const sanitizedData = {
         ...formData,
+        logo: school?.logo || null,
+        schoolName: school?.name || "N/A",
         studentName: formData.studentName || "N/A",
         tutorGroup: formData.tutorGroup || "N/A",
         instrument: formData.instrument || "N/A",
@@ -248,6 +230,7 @@ export default function ReportForm() {
         tutorComment: formData.tutorComment || "N/A",
       };
 
+      console.log("Sanitized data:", sanitizedData); // Debug log
       setPreview(sanitizedData);
     } catch (err) {
       console.error("Error processing form data:", err);
@@ -267,105 +250,136 @@ export default function ReportForm() {
 
   const isClient = typeof window !== "undefined";
 
+  useEffect(() => {
+    console.log("Form data updated:", formData);
+  }, [formData]);
   return (
     <div className="max-w-2xl mx-auto p-4">
-      {error && <div className="text-red-500 mb-4">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="studentName"
-          value={formData.studentName}
-          onChange={handleChange}
-          placeholder="Student Name"
-          className="w-full p-2 border rounded"
-        />
-        <input
-          name="tutorGroup"
-          value={formData.tutorGroup}
-          onChange={handleChange}
-          placeholder="Tutor Group"
-          className="w-full p-2 border rounded"
-        />
-        <input
-          name="instrument"
-          value={formData.instrument}
-          onChange={handleChange}
-          placeholder="Instrument"
-          className="w-full p-2 border rounded"
-        />
-        <input
-          name="totalSessions"
-          value={formData.totalSessions}
-          onChange={handleChange}
-          type="number"
-          placeholder="Total Sessions"
-          className="w-full p-2 border rounded"
-        />
-        <input
-          name="attendedSessions"
-          value={formData.attendedSessions}
-          onChange={handleChange}
-          type="number"
-          placeholder="Attended Sessions"
-          className="w-full p-2 border rounded"
-        />
-
-        <div>
-          <h3 className="font-bold">Areas of Achievement</h3>
-          {achievementAreas.map((area) => (
-            <div key={area} className="mt-2">
-              <label className="block">
-                {area
-                  .replace(/([A-Z])/g, " $1")
-                  .replace(/^./, (str) => str.toUpperCase())}
-              </label>
-              <select
-                name={area}
-                value={formData[area]}
-                onChange={handleChange}
-                className="w-full p-2 border rounded"
-              >
-                <option value="">Select...</option>
-                <option value="Exceeding">Exceeding Expectation</option>
-                <option value="Meeting">Meeting Expectation</option>
-                <option value="Approaching">Approaching Expectation</option>
-                <option value="Below">Below Expectation</option>
-              </select>
-            </div>
-          ))}
+      {!selectSchool ? (
+        // School selection dropdown
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="school" className="block font-bold">
+              Select School:
+            </label>
+            <select
+              id="school"
+              onChange={(e) => setSelectSchool(e.target.value)}
+              className="w-full p-2 border rounded"
+            >
+              <option value="">Choose a School...</option>
+              {schools.map((school) => (
+                <option key={school.id} value={school.id}>
+                  {school.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
+      ) : (
+        <>
+          {/* Report Form */}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <h3 className="font-bold text-center">
+              School:{" "}
+              {schools.find((school) => school.id === selectSchool)?.name}
+            </h3>
+            <input
+              name="studentName"
+              value={formData.studentName}
+              onChange={handleChange}
+              placeholder="Student Name"
+              className="w-full p-2 border rounded"
+            />
+            <input
+              name="tutorGroup"
+              value={formData.tutorGroup}
+              onChange={handleChange}
+              placeholder="Tutor Group"
+              className="w-full p-2 border rounded"
+            />
+            <input
+              name="instrument"
+              value={formData.instrument}
+              onChange={handleChange}
+              placeholder="Instrument"
+              className="w-full p-2 border rounded"
+            />
+            <input
+              name="totalSessions"
+              value={formData.totalSessions}
+              onChange={handleChange}
+              type="number"
+              placeholder="Total Sessions"
+              className="w-full p-2 border rounded"
+            />
+            <input
+              name="attendedSessions"
+              value={formData.attendedSessions}
+              onChange={handleChange}
+              type="number"
+              placeholder="Attended Sessions"
+              className="w-full p-2 border rounded"
+            />
 
-        <textarea
-          name="tutorComment"
-          value={formData.tutorComment}
-          onChange={handleChange}
-          placeholder="Tutor's Comment"
-          className="w-full p-2 border rounded h-32"
-        />
-        <button
-          type="submit"
-          className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-        >
-          Generate Report
-        </button>
-      </form>
-      <div className="mt-4">
-        {isClient && preview && (
-          <PDFDownloadLink
-            document={<MyDocument data={preview} />}
-            fileName="music_lesson_report.pdf"
-            className="text-blue-500 font-bold hover:underline"
-          >
-            {({ loading, error }) => {
-              if (loading) return "Generating document...";
-              if (error) {
-                console.error("PDF generation error:", error);
-                return "Error generating PDF";
-              }
-              return "Download PDF";
-            }}
-          </PDFDownloadLink>
-        )}
-      </div>
+            <div>
+              <h3 className="font-bold">Areas of Achievement</h3>
+              {achievementAreas.map((area) => (
+                <div key={area} className="mt-2">
+                  <label className="block">
+                    {area
+                      .replace(/([A-Z])/g, " $1")
+                      .replace(/^./, (str) => str.toUpperCase())}
+                  </label>
+                  <select
+                    name={area}
+                    value={formData[area]}
+                    onChange={handleChange}
+                    className="w-full p-2 border rounded"
+                  >
+                    <option value="">Select...</option>
+                    <option value="Exceeding">Exceeding Expectation</option>
+                    <option value="Meeting">Meeting Expectation</option>
+                    <option value="Approaching">Approaching Expectation</option>
+                    <option value="Below">Below Expectation</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+
+            <textarea
+              name="tutorComment"
+              value={formData.tutorComment}
+              onChange={handleChange}
+              placeholder="Tutor's Comment"
+              className="w-full p-2 border rounded h-32"
+            />
+            <button
+              type="submit"
+              className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              Generate Report
+            </button>
+          </form>
+          {isClient && preview && Object.keys(preview).length > 0 && (
+            <div className="mt-4">
+              <PDFDownloadLink
+                document={<MyDocument data={preview} />}
+                fileName="music_lesson_report.pdf"
+                className="text-blue-500 font-bold hover:underline"
+              >
+                {({ loading, error }) =>
+                  loading
+                    ? "Generating document..."
+                    : error
+                    ? "Error generating PDF"
+                    : "Download PDF"
+                }
+              </PDFDownloadLink>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
