@@ -153,8 +153,6 @@ const MyDocument = ({ data }) => (
   </Document>
 );
 
-// export default MyDocument;
-
 export default function ReportForm() {
   //firebase
   const db = getFirestore(getApp());
@@ -201,38 +199,6 @@ export default function ReportForm() {
       [name]: value,
     }));
   };
-
-  // const handleSubmit = (e) => {
-  //   e.preventDefault();
-  //   setError(null);
-
-  //   try {
-  //     const school = schools.find((s) => s.id === selectSchool);
-  //     const sanitizedData = {
-  //       ...formData,
-  //       logoUrl: school?.logoUrl || null,
-  //       schoolName: school?.name || "N/A",
-  //       studentName: formData.studentName || "N/A",
-  //       tutorGroup: formData.tutorGroup || "N/A",
-  //       instrument: formData.instrument || "N/A",
-  //       totalSessions: formData.totalSessions || 0,
-  //       attendedSessions: formData.attendedSessions || 0,
-  //       punctuality: formData.punctuality || "N/A",
-  //       careOfInstrument: formData.careOfInstrument || "N/A",
-  //       practiceFrequency: formData.practiceFrequency || "N/A",
-  //       pitchAccuracy: formData.pitchAccuracy || "N/A",
-  //       rhythm: formData.rhythm || "N/A",
-  //       performance: formData.performance || "N/A",
-  //       creativePotential: formData.creativePotential || "N/A",
-  //       tutorComment: formData.tutorComment || "N/A",
-  //     };
-
-  //     setPreview(sanitizedData);
-  //   } catch (err) {
-  //     console.error("Error processing form data:", err);
-  //     setError("An error occurred while processing the form data.");
-  //   }
-  // };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -288,106 +254,6 @@ export default function ReportForm() {
     console.log("Form data updated:", formData);
   }, [formData]);
   return (
-    // <div className="max-w-2xl mx-auto p-4">
-    //   {error && <div className="text-red-500 mb-4">{error}</div>}
-    //   <form onSubmit={handleSubmit} className="space-y-4">
-    //     <input
-    //       name="studentName"
-    //       value={formData.studentName}
-    //       onChange={handleChange}
-    //       placeholder="Student Name"
-    //       className="w-full p-2 border rounded"
-    //     />
-    //     <input
-    //       name="tutorGroup"
-    //       value={formData.tutorGroup}
-    //       onChange={handleChange}
-    //       placeholder="Tutor Group"
-    //       className="w-full p-2 border rounded"
-    //     />
-    //     <input
-    //       name="instrument"
-    //       value={formData.instrument}
-    //       onChange={handleChange}
-    //       placeholder="Instrument"
-    //       className="w-full p-2 border rounded"
-    //     />
-    //     <input
-    //       name="totalSessions"
-    //       value={formData.totalSessions}
-    //       onChange={handleChange}
-    //       type="number"
-    //       placeholder="Total Sessions"
-    //       className="w-full p-2 border rounded"
-    //     />
-    //     <input
-    //       name="attendedSessions"
-    //       value={formData.attendedSessions}
-    //       onChange={handleChange}
-    //       type="number"
-    //       placeholder="Attended Sessions"
-    //       className="w-full p-2 border rounded"
-    //     />
-
-    //     <div>
-    //       <h3 className="font-bold">Areas of Achievement</h3>
-    //       {achievementAreas.map((area) => (
-    //         <div key={area} className="mt-2">
-    //           <label className="block">
-    //             {area
-    //               .replace(/([A-Z])/g, " $1")
-    //               .replace(/^./, (str) => str.toUpperCase())}
-    //           </label>
-    //           <select
-    //             name={area}
-    //             value={formData[area]}
-    //             onChange={handleChange}
-    //             className="w-full p-2 border rounded"
-    //           >
-    //             <option value="">Select...</option>
-    //             <option value="Exceeding">Exceeding Expectation</option>
-    //             <option value="Meeting">Meeting Expectation</option>
-    //             <option value="Approaching">Approaching Expectation</option>
-    //             <option value="Below">Below Expectation</option>
-    //           </select>
-    //         </div>
-    //       ))}
-    //     </div>
-
-    //     <textarea
-    //       name="tutorComment"
-    //       value={formData.tutorComment}
-    //       onChange={handleChange}
-    //       placeholder="Tutor's Comment"
-    //       className="w-full p-2 border rounded h-32"
-    //     />
-    //     <button
-    //       type="submit"
-    //       className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-    //     >
-    //       Generate Report
-    //     </button>
-    //   </form>
-    //   <div className="mt-4">
-    //     {isClient && preview && (
-    //       <PDFDownloadLink
-    //         document={<MyDocument data={preview} />}
-    //         fileName="music_lesson_report.pdf"
-    //         className="text-blue-500 font-bold hover:underline"
-    //       >
-    //         {({ loading, error }) => {
-    //           if (loading) return "Generating document...";
-    //           if (error) {
-    //             console.error("PDF generation error:", error);
-    //             return "Error generating PDF";
-    //           }
-    //           return "Download PDF";
-    //         }}
-    //       </PDFDownloadLink>
-    //     )}
-    //   </div>
-    // </div>
-
     <div className="max-w-2xl mx-auto p-4">
       {!selectSchool ? (
         // School selection dropdown
@@ -495,24 +361,6 @@ export default function ReportForm() {
               Generate Report
             </button>
           </form>
-          {/* PDF Download Link */}
-          {/* {isClient && preview && (
-            <div className="mt-4">
-              <PDFDownloadLink
-                document={<MyDocument data={preview} />}
-                fileName="music_lesson_report.pdf"
-                className="text-blue-500 font-bold hover:underline"
-              >
-                {({ loading, error }) =>
-                  loading
-                    ? "Generating document..."
-                    : error
-                    ? "Error generating PDF"
-                    : "Download PDF"
-                }
-              </PDFDownloadLink>
-            </div>
-          )} */}
           {isClient && preview && Object.keys(preview).length > 0 && (
             <div className="mt-4">
               <PDFDownloadLink
