@@ -15,7 +15,7 @@ import {
   PDFDownloadLink,
   pdf,
 } from "@react-pdf/renderer";
-import { set } from "zod";
+import { Divider } from "@nextui-org/divider";
 
 const isClient = typeof window !== "undefined";
 const styles = StyleSheet.create({
@@ -103,7 +103,9 @@ const MyDocument = ({ data, tutorName }) => (
           <Text style={[styles.tableCell, styles.tableHeaderCell]}>Rating</Text>
         </View>
         <View style={styles.tableRow}>
-          <Text style={styles.tableCell}>Punctuality and Attendance</Text>
+          <Text style={styles.tableCell} className="text-[#6b7280] ">
+            Punctuality and Attendance
+          </Text>
           <Text style={styles.tableCell}>{data.punctuality}</Text>
         </View>
         <View style={styles.tableRow}>
@@ -239,12 +241,14 @@ export default function ReportForm() {
     <div className="max-w-2xl mx-auto p-4">
       {!selectSchool ? (
         <div>
-          <h3>Select School:</h3>
+          <h3 className="text-[#6b7280] font-bold">Select School:</h3>
           <select
             onChange={(e) => setSelectSchool(e.target.value)}
-            className="p-2 border rounded"
+            className="p-2 border rounded bg-white mb-2"
           >
-            <option value="">Choose a School</option>
+            <option value="" className="text-xl">
+              Choose a School
+            </option>
             {schools.map((school) => (
               <option key={school.id} value={school.id}>
                 {school.name}
@@ -254,91 +258,94 @@ export default function ReportForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit}>
-          <h3>School: {schools.find((s) => s.id === selectSchool)?.name}</h3>
-          <input
-            name="studentName"
-            value={formData.studentName}
-            onChange={handleChange}
-            placeholder="Student Name"
-            className="w-full p-2 border rounded"
-          />
-          <input
-            name="tutorGroup"
-            value={formData.tutorGroup}
-            onChange={handleChange}
-            placeholder="Tutor Group"
-            className="w-full p-2 border rounded"
-          />
-          <input
-            name="instrument"
-            value={formData.instrument}
-            onChange={handleChange}
-            placeholder="Instrument"
-            className="w-full p-2 border rounded"
-          />
-          <input
-            name="totalSessions"
-            value={formData.totalSessions}
-            onChange={handleChange}
-            type="number"
-            placeholder="Total Sessions"
-            className="w-full p-2 border rounded"
-          />
-          <input
-            name="attendedSessions"
-            value={formData.attendedSessions}
-            onChange={handleChange}
-            type="number"
-            placeholder="Attended Sessions"
-            className="w-full p-2 border rounded"
-          />
-
-          <div>
-            <h3 className="font-bold">Areas of Achievement</h3>
-            {achievementAreas.map((area) => (
-              <div key={area} className="mt-2">
-                <label className="block">
-                  {area
-                    .replace(/([A-Z])/g, " $1")
-                    .replace(/^./, (str) => str.toUpperCase())}
-                </label>
-                <select
-                  name={area}
-                  value={formData[area]}
-                  onChange={handleChange}
-                  className="w-full p-2 border rounded"
-                >
-                  <option value="">Select...</option>
-                  <option value="Exceeding">Exceeding Expectation</option>
-                  <option value="Meeting">Meeting Expectation</option>
-                  <option value="Approaching">Approaching Expectation</option>
-                  <option value="Below">Below Expectation</option>
-                </select>
+          <div className="flex gap-10 justify-start">
+            <div>
+              <h3>
+                School: {schools.find((s) => s.id === selectSchool)?.name}
+              </h3>
+              <input
+                name="studentName"
+                value={formData.studentName}
+                onChange={handleChange}
+                placeholder="Student Name"
+                className="w-full p-2 border rounded mb-2"
+              />
+              <input
+                name="tutorGroup"
+                value={formData.tutorGroup}
+                onChange={handleChange}
+                placeholder="Tutor Group"
+                className="w-full p-2 border rounded mb-2"
+              />
+              <input
+                name="instrument"
+                value={formData.instrument}
+                onChange={handleChange}
+                placeholder="Instrument"
+                className="w-full p-2 border rounded mb-2"
+              />
+              <input
+                name="totalSessions"
+                value={formData.totalSessions}
+                onChange={handleChange}
+                type="number"
+                placeholder="Total Sessions"
+                className="w-full p-2 border rounded mb-2"
+              />
+              <input
+                name="attendedSessions"
+                value={formData.attendedSessions}
+                onChange={handleChange}
+                type="number"
+                placeholder="Attended Sessions"
+                className="w-full p-2 border rounded mb-2"
+              />
+              <div className="mt-2">
+                <h3 className="font-bold text-xl">Areas of Achievement</h3>
+                {achievementAreas.map((area) => (
+                  <div key={area} className="mt-2">
+                    <label className="block">
+                      {area
+                        .replace(/([A-Z])/g, " $1")
+                        .replace(/^./, (str) => str.toUpperCase())}
+                    </label>
+                    <select
+                      name={area}
+                      value={formData[area]}
+                      onChange={handleChange}
+                      className="w-full p-2 border rounded "
+                    >
+                      <option value="">Select...</option>
+                      <option value="Exceeding">Exceeding Expectation</option>
+                      <option value="Meeting">Meeting Expectation</option>
+                      <option value="Approaching">
+                        Approaching Expectation
+                      </option>
+                      <option value="Below">Below Expectation</option>
+                    </select>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+            <div className="w-full">
+              <textarea
+                name="tutorComment"
+                value={formData.tutorComment}
+                onChange={handleChange}
+                placeholder="Tutor's Comment"
+                className="w-full p-2 border rounded h-32"
+              />
+              <button
+                type="submit"
+                className="w-full p-2 bg-[#2E6E59] text-white rounded hover:underline font-bold"
+              >
+                Generate Report
+              </button>
+            </div>
           </div>
-
-          <textarea
-            name="tutorComment"
-            value={formData.tutorComment}
-            onChange={handleChange}
-            placeholder="Tutor's Comment"
-            className="w-full p-2 border rounded h-32"
-          />
-          <button
-            type="submit"
-            className="w-full p-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-          >
-            Generate Report
-          </button>
-          {/* <button
-            type="submit"
-            className="bg-blue-500 text-white rounded p-2 hover:bg-blue-600 mt-4"
-          >
-            Generate Another Report
-          </button> */}
         </form>
       )}
+      <Divider className="my-4 text-black font-bold" />
       {isClient && preview && (
         <div className="mt-4">
           <PDFDownloadLink
@@ -346,7 +353,7 @@ export default function ReportForm() {
               <MyDocument data={preview} tutorName={user?.displayName} />
             }
             fileName={`${preview.studentName}_report.pdf`}
-            className="text-white bg-blue-500 hover:bg-blue-600 rounded p-2 mr-4 font-bold hover:underline"
+            className="text-white  bg-[#2E6E59]  hover:underline rounded p-2 mr-4 font-bold hover:underline"
           >
             {({ loading }) =>
               loading ? "Loading..." : "Download Single Report"
@@ -354,7 +361,7 @@ export default function ReportForm() {
           </PDFDownloadLink>
           <button
             onClick={handleBulkDownload}
-            className="bg-blue-500 text-white rounded p-2 hover:bg-blue-600"
+            className=" bg-[#2E6E59]  text-white rounded p-2 hover:underline font-bold"
           >
             Download All Generated Reports
           </button>

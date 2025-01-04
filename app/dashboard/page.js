@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
 import Link from "next/link";
+import { HiOutlineDocumentReport } from "react-icons/hi";
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
@@ -26,20 +28,27 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p className="mb-4">Welcome: {user.email}</p>
+    <div className="ml-5 my-5">
+      <h1 className="mb-4 font-bold text-2xl ">Welcome: {user.email}</h1>
+      <h2 className="font-bold text-xl mb-2">Tools</h2>
 
       <Link href={"/report"} className="mb-4">
-        <p className="text-blue-500 font-bold hover:underline">Create Report</p>
+        <div className="bg-white p-4 flex items-center gap-4 ">
+          <div className="bg-[#2E6E59] w-[49px] h-[49px] flex items-center justify-center text-white">
+            <HiOutlineDocumentReport className="w-10 h-10" />
+          </div>
+          <div>
+            <p className="text-[#6b7280] font-bold text-sm">Generate Reports</p>
+            <p className="font-bold text-lg">Generate Report For Students</p>
+          </div>
+        </div>
       </Link>
-
-      <button
+      {/* <button
         onClick={handleSignOut}
         className="bg-blue-500 text-white font-bold p-2 rounded-md"
       >
         Sign Out
-      </button>
+      </button> */}
     </div>
   );
 }

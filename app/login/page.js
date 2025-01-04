@@ -16,7 +16,7 @@ export default function LoginPage() {
   }, [user, router]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
+    <div className=" h-screen mx-4 my-4">
       <h1 className="text-2xl font-bold">
         Sign In to use the Report Generator
       </h1>
