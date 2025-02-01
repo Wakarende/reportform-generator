@@ -29,7 +29,7 @@ export default function DashboardPage() {
 
   return (
     <div className="ml-5 my-5">
-      <h1 className="mb-4 font-bold text-2xl ">Welcome: {user.email}</h1>
+      <h1 className="mb-4 font-bold text-2xl ">Welcome: {user.displayName}</h1>
       <h2 className="font-bold text-xl mb-2">Tools</h2>
 
       <Link href={"/report"} className="mb-4">

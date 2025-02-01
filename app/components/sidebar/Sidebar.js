@@ -24,7 +24,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`bg-[#2E6E59] h-screen p-4 flex flex-col justify-between
+      className={`bg-[#2E6E59] min-h-screen p-4 flex flex-col justify-between
         transition-all duration-300
         ${isOpen ? "w-[250px]" : "w-[70px]"}`}
     >

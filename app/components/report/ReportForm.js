@@ -1,377 +1,3 @@
-// "use client";
-// import React, { useEffect, useState } from "react";
-// import { getApp } from "firebase/app";
-// import { getFirestore, collection, getDocs } from "firebase/firestore";
-// import JSZip from "jszip";
-// import { saveAs } from "file-saver";
-// import { useAuth } from "../../context/AuthContext";
-// import {
-//   Document,
-//   Page,
-//   Text,
-//   View,
-//   StyleSheet,
-//   Image,
-//   PDFDownloadLink,
-//   pdf,
-// } from "@react-pdf/renderer";
-// import { Divider } from "@nextui-org/divider";
-
-// const isClient = typeof window !== "undefined";
-// const styles = StyleSheet.create({
-//   page: {
-//     padding: 30,
-//     fontSize: 12,
-//   },
-//   header: {
-//     marginBottom: 20,
-//   },
-//   title: {
-//     fontSize: 18,
-//     fontWeight: "bold",
-//     textAlign: "center",
-//     marginBottom: 10,
-//   },
-//   section: {
-//     marginBottom: 10,
-//   },
-//   table: {
-//     display: "flex",
-//     width: "100%",
-//     border: "1px solid #000",
-//     marginTop: 10,
-//   },
-//   tableRow: {
-//     flexDirection: "row",
-//     borderBottom: "1px solid #000",
-//   },
-//   tableCell: {
-//     flex: 1,
-//     padding: 5,
-//     borderRight: "1px solid #000",
-//     textAlign: "center",
-//   },
-//   tableHeaderCell: {
-//     fontWeight: "bold",
-//   },
-//   commentSection: {
-//     marginTop: 20,
-//   },
-//   footer: {
-//     marginTop: 30,
-//     textAlign: "right",
-//     fontWeight: "bold",
-//   },
-// });
-
-// const MyDocument = ({ data, tutorName }) => (
-//   <Document>
-//     <Page size="A4" style={styles.page}>
-//       <View style={styles.header}>
-//         {data.logo && (
-//           <Image
-//             src={data.logo}
-//             style={{ height: 50, width: 50, marginBottom: 10 }}
-//             alt="School Logo"
-//           />
-//         )}
-//         <Text style={styles.title}>MUSIC INSTRUMENT TUITION REPORT</Text>
-//         <View style={styles.section}>
-//           <Text>
-//             <Text style={{ fontWeight: "bold" }}>Name:</Text> {data.studentName}
-//           </Text>
-//           <Text>
-//             <Text style={{ fontWeight: "bold" }}>Class:</Text> {data.tutorGroup}
-//           </Text>
-//           <Text>
-//             <Text style={{ fontWeight: "bold" }}>Year:</Text> 2023/2024
-//           </Text>
-//           <Text>
-//             <Text style={{ fontWeight: "bold" }}>Instrument:</Text>{" "}
-//             {data.instrument}
-//           </Text>
-//           <Text>
-//             <Text style={{ fontWeight: "bold" }}>Term:</Text> 1
-//           </Text>
-//         </View>
-//       </View>
-//       <View style={styles.table}>
-//         <View style={[styles.tableRow, { backgroundColor: "#f0f0f0" }]}>
-//           <Text style={[styles.tableCell, styles.tableHeaderCell]}>
-//             Attitudes and Approaches to Learning
-//           </Text>
-//           <Text style={[styles.tableCell, styles.tableHeaderCell]}>Rating</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell} className="text-[#6b7280] ">
-//             Punctuality and Attendance
-//           </Text>
-//           <Text style={styles.tableCell}>{data.punctuality}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>
-//             Care and Maintenance of Instrument
-//           </Text>
-//           <Text style={styles.tableCell}>{data.careOfInstrument}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>Frequency of Practice</Text>
-//           <Text style={styles.tableCell}>{data.practiceFrequency}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>Accuracy</Text>
-//           <Text style={styles.tableCell}>{data.pitchAccuracy}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>Sense of Rhythm</Text>
-//           <Text style={styles.tableCell}>{data.rhythm}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>Performance</Text>
-//           <Text style={styles.tableCell}>{data.performance}</Text>
-//         </View>
-//         <View style={styles.tableRow}>
-//           <Text style={styles.tableCell}>Creative Potential</Text>
-//           <Text style={styles.tableCell}>{data.creativePotential}</Text>
-//         </View>
-//       </View>
-//       <View style={styles.commentSection}>
-//         <Text style={{ fontWeight: "bold" }}>Tutor's Comment:</Text>
-//         <Text>{data.tutorComment}</Text>
-//       </View>
-//       <View style={styles.footer}>
-//         <Text>Tutor: {tutorName || "N/A"}</Text>
-//       </View>
-//     </Page>
-//   </Document>
-// );
-
-// export default function ReportForm() {
-//   const { user } = useAuth();
-//   const db = getFirestore(getApp());
-//   const [schools, setSchools] = useState([]);
-//   const [selectSchool, setSelectSchool] = useState(null);
-//   const initialFormData = {
-//     studentName: "",
-//     tutorGroup: "",
-//     instrument: "",
-//     totalSessions: "",
-//     attendedSessions: "",
-//     punctuality: "",
-//     careOfInstrument: "",
-//     practiceFrequency: "",
-//     pitchAccuracy: "",
-//     rhythm: "",
-//     performance: "",
-//     creativePotential: "",
-//     tutorComment: "",
-//   };
-//   const [formData, setFormData] = useState(initialFormData);
-//   const [preview, setPreview] = useState(null);
-//   const [bulkReports, setBulkReports] = useState([]);
-//   const [error, setError] = useState("");
-
-//   useEffect(() => {
-//     const fetchSchools = async () => {
-//       const schoolsCollection = collection(db, "schools");
-//       const schoolsSnapshot = await getDocs(schoolsCollection);
-//       const schoolsList = schoolsSnapshot.docs.map((doc) => ({
-//         id: doc.id,
-//         ...doc.data(),
-//       }));
-//       setSchools(schoolsList);
-//     };
-
-//     console.log("fetching schools", fetchSchools());
-//     fetchSchools();
-//   }, [db]);
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     setFormData((prevData) => ({ ...prevData, [name]: value }));
-//   };
-
-//   const validateForm = () => {
-//     return Object.values(formData).every((value) => value !== "");
-//   };
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
-
-//     if (!validateForm()) {
-//       setError("Please fill in all fields");
-//       return;
-//     }
-//     const school = schools.find((s) => s.id === selectSchool);
-//     if (!school) {
-//       alert("Please select a school!");
-//       return;
-//     }
-
-//     const reportData = {
-//       ...formData,
-//       logo: school.logo || null,
-//       schoolName: school.name || "N/A",
-//       tutorName: user?.displayName || "N/A",
-//     };
-//     setPreview(reportData);
-//     setBulkReports((prevReports) => [...prevReports, reportData]);
-//     setFormData(initialFormData); //reset form data
-//   };
-
-//   const handleBulkDownload = async () => {
-//     const zip = new JSZip();
-//     for (const report of bulkReports) {
-//       const pdfBlob = await pdf(
-//         <MyDocument data={report} tutorName={user?.displayName || "N/A"} />
-//       ).toBlob();
-//       zip.file(`${report.studentName}_report.pdf`, pdfBlob);
-//     }
-//     const zipBlob = await zip.generateAsync({ type: "blob" });
-//     saveAs(zipBlob, "reports.zip");
-//   };
-
-//   const achievementAreas = [
-//     "punctuality",
-//     "careOfInstrument",
-//     "practiceFrequency",
-//     "pitchAccuracy",
-//     "rhythm",
-//     "performance",
-//     "creativePotential",
-//   ];
-//   return (
-//     <div className="max-w-2xl mx-auto p-4">
-//       {!selectSchool ? (
-//         <div>
-//           <h3 className="text-[#6b7280] font-bold">Select School:</h3>
-//           <select
-//             onChange={(e) => setSelectSchool(e.target.value)}
-//             className="p-2 border rounded bg-white mb-2"
-//           >
-//             <option value="" className="text-xl">
-//               Choose a School
-//             </option>
-//             {schools.map((school) => (
-//               <option key={school.id} value={school.id}>
-//                 {school.name}
-//               </option>
-//             ))}
-//           </select>
-//         </div>
-//       ) : (
-//         <form onSubmit={handleSubmit}>
-//           <div className="flex gap-10 justify-start">
-//             <div>
-//               <h3>
-//                 School: {schools.find((s) => s.id === selectSchool)?.name}
-//               </h3>
-//               <input
-//                 name="studentName"
-//                 value={formData.studentName}
-//                 onChange={handleChange}
-//                 placeholder="Student Name"
-//                 className="w-full p-2 border rounded mb-2"
-//               />
-//               <input
-//                 name="tutorGroup"
-//                 value={formData.tutorGroup}
-//                 onChange={handleChange}
-//                 placeholder="Tutor Group"
-//                 className="w-full p-2 border rounded mb-2"
-//               />
-//               <input
-//                 name="instrument"
-//                 value={formData.instrument}
-//                 onChange={handleChange}
-//                 placeholder="Instrument"
-//                 className="w-full p-2 border rounded mb-2"
-//               />
-//               <input
-//                 name="totalSessions"
-//                 value={formData.totalSessions}
-//                 onChange={handleChange}
-//                 type="number"
-//                 placeholder="Total Sessions"
-//                 className="w-full p-2 border rounded mb-2"
-//               />
-//               <input
-//                 name="attendedSessions"
-//                 value={formData.attendedSessions}
-//                 onChange={handleChange}
-//                 type="number"
-//                 placeholder="Attended Sessions"
-//                 className="w-full p-2 border rounded mb-2"
-//               />
-//               <div className="mt-2">
-//                 <h3 className="font-bold text-xl">Areas of Achievement</h3>
-//                 {achievementAreas.map((area) => (
-//                   <div key={area} className="mt-2">
-//                     <label className="block">
-//                       {area
-//                         .replace(/([A-Z])/g, " $1")
-//                         .replace(/^./, (str) => str.toUpperCase())}
-//                     </label>
-//                     <select
-//                       name={area}
-//                       value={formData[area]}
-//                       onChange={handleChange}
-//                       className="w-full p-2 border rounded "
-//                     >
-//                       <option value="">Select...</option>
-//                       <option value="Exceeding">Exceeding Expectation</option>
-//                       <option value="Meeting">Meeting Expectation</option>
-//                       <option value="Approaching">
-//                         Approaching Expectation
-//                       </option>
-//                       <option value="Below">Below Expectation</option>
-//                     </select>
-//                   </div>
-//                 ))}
-//               </div>
-//             </div>
-//             <div className="w-full">
-//               <textarea
-//                 name="tutorComment"
-//                 value={formData.tutorComment}
-//                 onChange={handleChange}
-//                 placeholder="Tutor's Comment"
-//                 className="w-full p-2 border rounded h-32"
-//               />
-//               <button
-//                 type="submit"
-//                 className="w-full p-2 bg-[#2E6E59] text-white rounded hover:underline font-bold"
-//               >
-//                 Generate Report
-//               </button>
-//             </div>
-//           </div>
-//         </form>
-//       )}
-//       <Divider className="my-4 text-black font-bold" />
-//       {isClient && preview && (
-//         <div className="mt-4">
-//           <PDFDownloadLink
-//             document={
-//               <MyDocument data={preview} tutorName={user?.displayName} />
-//             }
-//             fileName={`${preview.studentName}_report.pdf`}
-//             className="text-white  bg-[#2E6E59]  hover:underline rounded p-2 mr-4 font-bold hover:underline"
-//           >
-//             {({ loading }) =>
-//               loading ? "Loading..." : "Download Single Report"
-//             }
-//           </PDFDownloadLink>
-//           <button
-//             onClick={handleBulkDownload}
-//             className=" bg-[#2E6E59]  text-white rounded p-2 hover:underline font-bold"
-//           >
-//             Download All Generated Reports
-//           </button>
-//         </div>
-//       )}
-//     </div>
-//   );
-// }
 "use client";
 import React, { useEffect, useState } from "react";
 
@@ -383,7 +9,7 @@ import { getFirestore, collection, getDocs } from "firebase/firestore";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import {
-  Document,
+  Document, // from react-pdf
   Page,
   Text,
   View,
@@ -392,6 +18,20 @@ import {
   PDFDownloadLink,
   pdf,
 } from "@react-pdf/renderer";
+
+// Renamed docx imports to avoid conflict with react-pdf Document
+import {
+  Document as DocxDocument,
+  Packer,
+  Paragraph,
+  TextRun,
+  Table,
+  TableRow,
+  TableCell,
+  ImageRun,
+  AlignmentType,
+  WidthType,
+} from "docx";
 
 // Your auth context (adjust path if needed)
 import { useAuth } from "../../context/AuthContext";
@@ -444,7 +84,7 @@ const styles = StyleSheet.create({
 });
 
 // === PDF Document Component ===
-function MyDocument({ data, tutorName }) {
+function MyPdfDocument({ data, tutorName }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -535,6 +175,245 @@ function MyDocument({ data, tutorName }) {
       </Page>
     </Document>
   );
+}
+
+async function fetchImageAsBase64(url) {
+  const response = await fetch(url);
+  const arrayBuffer = await response.arrayBuffer();
+  // Convert bytes to base64
+  const base64 = btoa(
+    new Uint8Array(arrayBuffer).reduce(
+      (data, byte) => data + String.fromCharCode(byte),
+      ""
+    )
+  );
+  return base64;
+}
+// === DOCX Helper Function ===
+export async function generateDocxBlob(reportData) {
+  // 1. If there's a logo URL, fetch & convert to base64
+  let base64Logo = null;
+  if (reportData.logo) {
+    try {
+      base64Logo = await fetchImageAsBase64(reportData.logo);
+    } catch (err) {
+      console.warn("Failed to fetch logo:", err);
+      base64Logo = null;
+    }
+  }
+
+  // 2. Build an ImageRun paragraph if we have a base64 logo
+  let logoParagraph = new Paragraph({});
+  if (base64Logo) {
+    logoParagraph = new Paragraph({
+      children: [
+        new ImageRun({
+          data: Buffer.from(base64Logo, "base64"),
+          transformation: {
+            width: 80, // Adjust size as you like
+            height: 80,
+          },
+        }),
+      ],
+      alignment: AlignmentType.LEFT,
+    });
+  }
+
+  // 3. Build the table rows for your rating categories
+  const tableRows = [
+    // Header row
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: "Attitudes and Approaches to Learning",
+                  bold: true,
+                }),
+              ],
+            }),
+          ],
+        }),
+        new TableCell({
+          children: [
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: "Rating",
+                  bold: true,
+                }),
+              ],
+            }),
+          ],
+        }),
+      ],
+    }),
+
+    // Punctuality
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Punctuality and Attendance")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.punctuality || "")],
+        }),
+      ],
+    }),
+
+    // Care and Maintenance
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Care and Maintenance of Instrument")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.careOfInstrument || "")],
+        }),
+      ],
+    }),
+
+    // Frequency of Practice
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Frequency of Practice")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.practiceFrequency || "")],
+        }),
+      ],
+    }),
+
+    // Accuracy
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Accuracy")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.pitchAccuracy || "")],
+        }),
+      ],
+    }),
+
+    // Sense of Rhythm
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Sense of Rhythm")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.rhythm || "")],
+        }),
+      ],
+    }),
+
+    // Performance
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Performance")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.performance || "")],
+        }),
+      ],
+    }),
+
+    // Creative Potential
+    new TableRow({
+      children: [
+        new TableCell({
+          children: [new Paragraph("Creative Potential")],
+        }),
+        new TableCell({
+          children: [new Paragraph(reportData.creativePotential || "")],
+        }),
+      ],
+    }),
+  ];
+
+  // 4. Construct the doc with your sections, paragraphs, table, etc.
+  const doc = new DocxDocument({
+    sections: [
+      {
+        properties: {},
+        children: [
+          logoParagraph,
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: "MUSIC INSTRUMENT TUITION REPORT",
+                bold: true,
+                size: 28,
+              }),
+            ],
+            alignment: AlignmentType.CENTER,
+          }),
+          new Paragraph({ text: "" }), // Blank line for spacing
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Name: ", bold: true }),
+              new TextRun(reportData.studentName || "N/A"),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Class: ", bold: true }),
+              new TextRun(reportData.tutorGroup || "N/A"),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Year: ", bold: true }),
+              new TextRun("2023/2024"),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Instrument: ", bold: true }),
+              new TextRun(reportData.instrument || "N/A"),
+            ],
+          }),
+          new Paragraph({
+            children: [
+              new TextRun({ text: "Term: ", bold: true }),
+              new TextRun("1"),
+            ],
+          }),
+          new Paragraph({ text: "" }), // Blank line for spacing
+          new Table({
+            width: { size: 100, type: WidthType.PERCENTAGE },
+            rows: tableRows,
+          }),
+          new Paragraph({ text: "" }), // Blank line for spacing
+          new Paragraph({
+            children: [new TextRun({ text: "Tutor's Comment: ", bold: true })],
+          }),
+          new Paragraph({
+            children: [new TextRun(reportData.tutorComment || "N/A")],
+          }),
+          new Paragraph({ text: "" }), // Blank line for spacing
+          new Paragraph({
+            children: [
+              new TextRun({
+                text: `Tutor: ${reportData.tutorName || "N/A"}`,
+                bold: true,
+              }),
+            ],
+            alignment: AlignmentType.RIGHT,
+          }),
+        ],
+      },
+    ],
+  });
+
+  // 5. Convert the doc to a Blob
+  const docxBlob = await Packer.toBlob(doc);
+  return docxBlob;
 }
 
 // === Simple Step Progress (optional) ===
@@ -641,7 +520,7 @@ export default function ReportForm() {
   // Quick form validation
   const validateForm = () => {
     // We'll make tutorComment optional.
-    // If you want *all* fields required, remove the "tutorComment" check.
+    // If you want *all* fields required, remove the "tutorComment" filter.
     const requiredKeys = Object.keys(formData).filter(
       (key) => key !== "tutorComment"
     );
@@ -651,9 +530,8 @@ export default function ReportForm() {
     return true;
   };
 
-  // Move to next step
+  // Move steps
   const nextStep = () => setCurrentStep((prev) => prev + 1);
-  // Move to previous step
   const prevStep = () => setCurrentStep((prev) => Math.max(0, prev - 1));
 
   // Final step: Generate preview & store in bulk
@@ -691,22 +569,41 @@ export default function ReportForm() {
     setFormData(initialFormData);
     setError("");
 
-    // Move to final step (Preview)
+    // Move to final step (Download)
     setCurrentStep(3);
   };
 
-  // Bulk download (all generated reports)
-  const handleBulkDownload = async () => {
+  //Bulk download (all generated DOCX reports)
+  const handleBulkDocxDownload = async () => {
     if (bulkReports.length === 0) return;
 
     setLoading(true);
     try {
       const zip = new JSZip();
       for (const report of bulkReports) {
+        const docxBlob = await generateDocxBlob(report);
+        zip.file(`${report.studentName}_report.docx`, docxBlob);
+      }
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      saveAs(zipBlob, "reports.zip");
+    } catch (err) {
+      console.error("Error in bulk DOCX download:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Bulk download (all generated PDF reports)
+  const handleBulkDownload = async () => {
+    if (bulkReports.length === 0) return;
+    setLoading(true);
+
+    try {
+      const zip = new JSZip();
+      for (const report of bulkReports) {
         const pdfBlob = await pdf(
-          <MyDocument data={report} tutorName={user?.displayName} />
+          <MyPdfDocument data={report} tutorName={user?.displayName} />
         ).toBlob();
-        zip.file(`${report.studentName}_report.pdf`, pdfBlob);
       }
       const zipBlob = await zip.generateAsync({ type: "blob" });
       saveAs(zipBlob, "reports.zip");
@@ -717,7 +614,7 @@ export default function ReportForm() {
     }
   };
 
-  // Achievement areas for the "Assessment" step
+  // Achievement areas
   const achievementAreas = [
     "punctuality",
     "careOfInstrument",
@@ -729,257 +626,289 @@ export default function ReportForm() {
   ];
 
   return (
-    <div>
-      <h1 className="font-bold text-xl text-center">Create Student Report</h1>
-      <div className="p-4 space-y-6">
-        {/* Step Progress (optional UI) */}
-        <FormProgress currentStep={currentStep} steps={steps} />
+    <div className="p-4">
+      <h1 className="font-bold text-xl text-center mb-6">
+        Create Student Report
+      </h1>
 
-        {/* Error message */}
-        {error && (
-          <div className="text-red-500 mb-2 font-semibold">{error}</div>
-        )}
+      {/* Step Progress (optional UI) */}
+      <FormProgress currentStep={currentStep} steps={steps} />
 
-        {loading && (
-          <div className="text-center">
-            <p className="animate-pulse text-gray-600">Loading...</p>
-          </div>
-        )}
+      {/* Error message */}
+      {error && <div className="text-red-500 mb-2 font-semibold">{error}</div>}
 
-        {!loading && (
-          <>
-            {currentStep === 0 && (
-              /* === STEP 0: SELECT SCHOOL === */
-              <div>
-                <h3 className="text-gray-700 font-bold mb-2">Select School:</h3>
-                <select
-                  onChange={(e) => setSelectSchool(e.target.value)}
-                  className="p-2 border rounded bg-white mb-2 w-full"
-                >
-                  <option value="" className="text-xl">
-                    Choose a School
+      {loading && (
+        <div className="text-center">
+          <p className="animate-pulse text-gray-600">Loading...</p>
+        </div>
+      )}
+
+      {!loading && (
+        <div className="space-y-6">
+          {currentStep === 0 && (
+            /* === STEP 0: SELECT SCHOOL === */
+            <div>
+              <h3 className="text-gray-700 font-bold mb-2">Select School:</h3>
+              <select
+                onChange={(e) => setSelectSchool(e.target.value)}
+                className="p-2 border rounded bg-white mb-2 w-full"
+              >
+                <option value="" className="text-xl">
+                  Choose a School
+                </option>
+                {schools.map((school) => (
+                  <option key={school.id} value={school.id}>
+                    {school.name}
                   </option>
-                  {schools.map((school) => (
-                    <option key={school.id} value={school.id}>
-                      {school.name}
-                    </option>
-                  ))}
-                </select>
+                ))}
+              </select>
+              <button
+                disabled={!selectSchool}
+                onClick={nextStep}
+                className={`px-4 py-2 rounded text-white font-semibold 
+                ${
+                  selectSchool
+                    ? "bg-green-600 hover:bg-green-700"
+                    : "bg-gray-400"
+                }
+              `}
+              >
+                Next
+              </button>
+            </div>
+          )}
+
+          {currentStep === 1 && (
+            /* === STEP 1: STUDENT INFO === */
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                nextStep();
+              }}
+              className="space-y-4"
+            >
+              <h2 className="font-bold text-xl">Student Information</h2>
+
+              <div>
+                <label className="block mb-1">Student Name</label>
+                <input
+                  name="studentName"
+                  value={formData.studentName}
+                  onChange={handleChange}
+                  placeholder="Student Name"
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              <div>
+                <label className="block mb-1">Tutor Group</label>
+                <input
+                  name="tutorGroup"
+                  value={formData.tutorGroup}
+                  onChange={handleChange}
+                  placeholder="Tutor Group"
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              <div>
+                <label className="block mb-1">Instrument</label>
+                <input
+                  name="instrument"
+                  value={formData.instrument}
+                  onChange={handleChange}
+                  placeholder="Instrument"
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              <div>
+                <label className="block mb-1">Total Sessions</label>
+                <input
+                  name="totalSessions"
+                  value={formData.totalSessions}
+                  onChange={handleChange}
+                  type="number"
+                  placeholder="Total Sessions"
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              <div>
+                <label className="block mb-1">Attended Sessions</label>
+                <input
+                  name="attendedSessions"
+                  value={formData.attendedSessions}
+                  onChange={handleChange}
+                  type="number"
+                  placeholder="Attended Sessions"
+                  className="w-full p-2 border rounded"
+                />
+              </div>
+
+              {/* Buttons */}
+              <div className="flex justify-between mt-4">
                 <button
-                  disabled={!selectSchool}
-                  onClick={nextStep}
-                  className={`px-4 py-2 rounded text-white font-semibold 
-                  ${
-                    selectSchool
-                      ? "bg-green-600 hover:bg-green-700"
-                      : "bg-gray-400"
-                  }
-                `}
+                  type="button"
+                  onClick={prevStep}
+                  className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
                 >
                   Next
                 </button>
               </div>
-            )}
-            {currentStep === 1 && (
-              /* === STEP 1: STUDENT INFO === */
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  nextStep();
-                }}
-                className="space-y-4"
-              >
-                <h2 className="font-bold text-xl">Student Information</h2>
-                <div>
-                  <label className="block mb-1">Student Name</label>
-                  <input
-                    name="studentName"
-                    value={formData.studentName}
-                    onChange={handleChange}
-                    placeholder="Student Name"
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Tutor Group</label>
-                  <input
-                    name="tutorGroup"
-                    value={formData.tutorGroup}
-                    onChange={handleChange}
-                    placeholder="Tutor Group"
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Instrument</label>
-                  <input
-                    name="instrument"
-                    value={formData.instrument}
-                    onChange={handleChange}
-                    placeholder="Instrument"
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Total Sessions</label>
-                  <input
-                    name="totalSessions"
-                    value={formData.totalSessions}
-                    onChange={handleChange}
-                    type="number"
-                    placeholder="Total Sessions"
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
-                <div>
-                  <label className="block mb-1">Attended Sessions</label>
-                  <input
-                    name="attendedSessions"
-                    value={formData.attendedSessions}
-                    onChange={handleChange}
-                    type="number"
-                    placeholder="Attended Sessions"
-                    className="w-full p-2 border rounded"
-                  />
-                </div>
+            </form>
+          )}
 
-                {/* Buttons */}
-                <div className="flex justify-between mt-4">
-                  <button
-                    type="button"
-                    onClick={prevStep}
-                    className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-                  >
-                    Next
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {currentStep === 2 && (
-              /* === STEP 2: ASSESSMENT === */
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <h2 className="font-bold text-xl">Areas of Achievement</h2>
-                {achievementAreas.map((area) => (
-                  <div key={area}>
-                    <label className="block mb-1">
-                      {area
-                        .replace(/([A-Z])/g, " $1")
-                        .replace(/^./, (str) => str.toUpperCase())}
-                    </label>
-                    <select
-                      name={area}
-                      value={formData[area]}
-                      onChange={handleChange}
-                      className="w-full p-2 border rounded"
-                    >
-                      <option value="">Select...</option>
-                      <option value="Exceeding">Exceeding Expectation</option>
-                      <option value="Meeting">Meeting Expectation</option>
-                      <option value="Approaching">
-                        Approaching Expectation
-                      </option>
-                      <option value="Below">Below Expectation</option>
-                    </select>
-                  </div>
-                ))}
-                <div className="mt-4">
-                  <h2 className="font-bold text-xl">Tutor's Comment</h2>
-                  <textarea
-                    name="tutorComment"
-                    value={formData.tutorComment}
+          {currentStep === 2 && (
+            /* === STEP 2: ASSESSMENT === */
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <h2 className="font-bold text-xl">Areas of Achievement</h2>
+              {achievementAreas.map((area) => (
+                <div key={area}>
+                  <label className="block mb-1">
+                    {area
+                      .replace(/([A-Z])/g, " $1")
+                      .replace(/^./, (str) => str.toUpperCase())}
+                  </label>
+                  <select
+                    name={area}
+                    value={formData[area]}
                     onChange={handleChange}
-                    placeholder="Tutor's Comment"
-                    className="w-full p-2 border rounded h-32"
-                  />
-                </div>
-
-                {/* Buttons */}
-                <div className="flex justify-between mt-4">
-                  <button
-                    type="button"
-                    onClick={prevStep}
-                    className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                    className="w-full p-2 border rounded"
                   >
-                    Back
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-                  >
-                    Generate Report
-                  </button>
+                    <option value="">Select...</option>
+                    <option value="Exceeding">Exceeding Expectation</option>
+                    <option value="Meeting">Meeting Expectation</option>
+                    <option value="Approaching">Approaching Expectation</option>
+                    <option value="Below">Below Expectation</option>
+                  </select>
                 </div>
-              </form>
-            )}
+              ))}
 
-            {currentStep === 3 && preview && (
-              /* === STEP 3: PREVIEW & DOWNLOAD === */
-              <div className="space-y-4">
-                <div className="text-center">
-                  <h2 className="font-bold text-2xl mb-4">
-                    Preview & Download
-                  </h2>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  {/* Single PDF Download */}
-                  <PDFDownloadLink
-                    document={
-                      <MyDocument
-                        data={preview}
-                        tutorName={user?.displayName}
-                      />
-                    }
-                    fileName={`${preview.studentName}_report.pdf`}
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-center"
-                  >
-                    {({ loading }) =>
-                      loading ? "Loading PDF..." : "Download Single Report"
-                    }
-                  </PDFDownloadLink>
+              <div className="mt-4">
+                <h2 className="font-bold text-xl">Tutor's Comment</h2>
+                <textarea
+                  name="tutorComment"
+                  value={formData.tutorComment}
+                  onChange={handleChange}
+                  placeholder="Tutor's Comment"
+                  className="w-full p-2 border rounded h-32"
+                />
+              </div>
 
-                  {/* Bulk Download Button */}
-                  <button
-                    onClick={handleBulkDownload}
-                    disabled={bulkReports.length === 0 || loading}
-                    className={`px-4 py-2 rounded text-white font-semibold 
+              {/* Buttons */}
+              <div className="flex justify-between mt-4">
+                <button
+                  type="button"
+                  onClick={prevStep}
+                  className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                >
+                  Generate Report
+                </button>
+              </div>
+            </form>
+          )}
+
+          {currentStep === 3 && preview && (
+            /* === STEP 3: DOWNLOAD === */
+            <div className="space-y-4">
+              <div className="text-center">
+                <h2 className="font-bold text-2xl mb-4">Preview & Download</h2>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                {/* Single PDF Download */}
+                <PDFDownloadLink
+                  document={
+                    <MyPdfDocument
+                      data={preview}
+                      tutorName={user?.displayName}
+                    />
+                  }
+                  fileName={`${preview.studentName}_report.pdf`}
+                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-center"
+                >
+                  {({ loading }) =>
+                    loading ? "Loading PDF..." : "Download Report as PDF"
+                  }
+                </PDFDownloadLink>
+                <button
+                  onClick={handleBulkDownload}
+                  disabled={bulkReports.length === 0 || loading}
+                  className={`px-4 py-2 rounded text-white font-semibold 
                     ${
                       bulkReports.length === 0
                         ? "bg-gray-400"
                         : "bg-green-600 hover:bg-green-700"
                     }
                   `}
-                  >
-                    {loading
-                      ? "Downloading..."
-                      : "Download All Generated Reports"}
-                  </button>
-                </div>
+                >
+                  {loading ? "Downloading..." : "Download All Reports As PDFs"}
+                </button>
 
-                <div>
-                  <button
-                    onClick={() => {
-                      // Optionally, reset everything to create new report
-                      setCurrentStep(0);
-                      setPreview(null);
-                      // setBulkReports([]); // If you want to clear all
-                    }}
-                    className="mt-4 px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 font-semibold"
-                  >
-                    Create Another Report
-                  </button>
-                </div>
+                {/* DOCX Download */}
+                <button
+                  onClick={async () => {
+                    try {
+                      const docxBlob = await generateDocxBlob(preview);
+                      saveAs(docxBlob, `${preview.studentName}_report.docx`);
+                    } catch (err) {
+                      console.error("Error generating DOCX:", err);
+                    }
+                  }}
+                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-center"
+                >
+                  Download Report as Word DOC
+                </button>
+
+                {/* Bulk DOCX Download */}
+                <button
+                  onClick={handleBulkDocxDownload}
+                  disabled={bulkReports.length === 0 || loading}
+                  className={`px-4 py-2 rounded text-white font-semibold 
+                  ${
+                    bulkReports.length === 0
+                      ? "bg-gray-400"
+                      : "bg-blue-600 hover:bg-blue-700"
+                  }
+                `}
+                >
+                  {loading
+                    ? "Downloading..."
+                    : "Download All Reports As Word Docs"}
+                </button>
+                {/* Bulk PDF Download */}
               </div>
-            )}
-          </>
-        )}
-      </div>
+
+              <div>
+                <button
+                  onClick={() => {
+                    // Go back to Step 0 if you want to create another report
+                    setCurrentStep(0);
+                    setPreview(null);
+                    // setBulkReports([]); // If you want to clear all
+                  }}
+                  className="mt-4 px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 font-semibold"
+                >
+                  Create Another Report
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
