@@ -42,16 +42,20 @@ export default function Sidebar() {
         <nav>
           <ul className="text-white font-bold mt-4">
             <li className="hover:underline mt-4">
-              <div className="flex items-center gap-2">
-                <RxDashboard className="h-6 w-6 font-bold" />
-                {isOpen && <Link href="/dashboard"> Dashboard</Link>}
-              </div>
+              <Link href="/dashboard">
+                <div className="flex items-center gap-2">
+                  <RxDashboard className="h-6 w-6 font-bold" />
+                  {isOpen && <span>Dashboard</span>}
+                </div>
+              </Link>
             </li>
             <li className="hover:underline mt-4 ">
-              <div className="flex items-center gap-2">
-                <HiOutlineDocumentReport className="h-6 w-6 font-bold" />
-                {isOpen && <Link href="/report"> Reports</Link>}
-              </div>
+              <Link href="/report">
+                <div className="flex items-center gap-2">
+                  <HiOutlineDocumentReport className="h-6 w-6 font-bold" />
+                  {isOpen && <span>Reports</span>}
+                </div>
+              </Link>
             </li>
           </ul>
         </nav>
