@@ -419,7 +419,7 @@ export async function generateDocxBlob(reportData) {
 // === Simple Step Progress (optional) ===
 function FormProgress({ currentStep, steps }) {
   return (
-    <div className="w-full py-4">
+    <div className="">
       <div className="flex justify-between items-center mb-4">
         {steps.map((step, index) => (
           <React.Fragment key={step}>
@@ -427,10 +427,10 @@ function FormProgress({ currentStep, steps }) {
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center ${
                   index < currentStep
-                    ? "bg-green-500 text-white"
+                    ? "bg-green text-white"
                     : index === currentStep
-                    ? "bg-green-200 text-green-700"
-                    : "bg-gray-200 text-gray-500"
+                    ? "bg-lightgreen text-grey-900"
+                    : "bg-grey-100 text-grey-900"
                 }`}
               >
                 {index + 1}
@@ -626,16 +626,20 @@ export default function ReportForm() {
   ];
 
   return (
-    <div className="p-4">
-      <h1 className="font-bold text-xl text-center mb-6">
+    <div className="bg-white p-8 w-[600px] rounded-lg shadow-lg">
+      <h1 className="font-bold text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
 
       {/* Step Progress (optional UI) */}
-      <FormProgress currentStep={currentStep} steps={steps} />
+      <FormProgress
+        currentStep={currentStep}
+        steps={steps}
+        className="text-nowrap"
+      />
 
       {/* Error message */}
-      {error && <div className="text-red-500 mb-2 font-semibold">{error}</div>}
+      {error && <div className="text-red mb-2 font-bold">{error}</div>}
 
       {loading && (
         <div className="text-center">
@@ -648,16 +652,22 @@ export default function ReportForm() {
           {currentStep === 0 && (
             /* === STEP 0: SELECT SCHOOL === */
             <div>
-              <h3 className="text-gray-700 font-bold mb-2">Select School:</h3>
+              <h3 className="text-grey-500 font-bold mb-2 text-2xl">
+                Select School:
+              </h3>
               <select
                 onChange={(e) => setSelectSchool(e.target.value)}
-                className="p-2 border rounded bg-white mb-2 w-full"
+                className="py-3 px-5 border border-grey-900 rounded-lg bg-white mb-2 w-full"
               >
-                <option value="" className="text-xl">
+                <option value="" className="text-base text-grey-500 mb-2">
                   Choose a School
                 </option>
                 {schools.map((school) => (
-                  <option key={school.id} value={school.id}>
+                  <option
+                    key={school.id}
+                    value={school.id}
+                    className="text-grey-500"
+                  >
                     {school.name}
                   </option>
                 ))}
@@ -665,11 +675,11 @@ export default function ReportForm() {
               <button
                 disabled={!selectSchool}
                 onClick={nextStep}
-                className={`px-4 py-2 rounded text-white font-semibold 
+                className={`px-4 py-2 rounded-lg text-white font-semibold mt-4
                 ${
                   selectSchool
-                    ? "bg-green-600 hover:bg-green-700"
-                    : "bg-gray-400"
+                    ? "bg-grey-900 w-[100px] p-4 hover:bg-grey-500"
+                    : "bg-grey-500"
                 }
               `}
               >
@@ -687,62 +697,71 @@ export default function ReportForm() {
               }}
               className="space-y-4"
             >
-              <h2 className="font-bold text-xl">Student Information</h2>
-
-              <div>
-                <label className="block mb-1">Student Name</label>
+              <h2 className="font-bold text-2xl">Student Information</h2>
+              <div className="mb-4">
+                <label className="block mb-1 text-grey-500 font-bold">
+                  Student Name
+                </label>
                 <input
                   name="studentName"
                   value={formData.studentName}
                   onChange={handleChange}
                   placeholder="Student Name"
-                  className="w-full p-2 border rounded"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                 />
               </div>
 
               <div>
-                <label className="block mb-1">Tutor Group</label>
+                <label className="block mb-1 text-grey-500 font-bold">
+                  Tutor Group
+                </label>
                 <input
                   name="tutorGroup"
                   value={formData.tutorGroup}
                   onChange={handleChange}
                   placeholder="Tutor Group"
-                  className="w-full p-2 border rounded"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                 />
               </div>
 
               <div>
-                <label className="block mb-1">Instrument</label>
+                <label className="block mb-1 text-grey-500 font-bold">
+                  Instrument
+                </label>
                 <input
                   name="instrument"
                   value={formData.instrument}
                   onChange={handleChange}
                   placeholder="Instrument"
-                  className="w-full p-2 border rounded"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                 />
               </div>
 
               <div>
-                <label className="block mb-1">Total Sessions</label>
+                <label className="block mb-1 text-grey-500 font-bold">
+                  Total Sessions
+                </label>
                 <input
                   name="totalSessions"
                   value={formData.totalSessions}
                   onChange={handleChange}
                   type="number"
                   placeholder="Total Sessions"
-                  className="w-full p-2 border rounded"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                 />
               </div>
 
               <div>
-                <label className="block mb-1">Attended Sessions</label>
+                <label className="block mb-1 text-grey-500 font-bold">
+                  Attended Sessions
+                </label>
                 <input
                   name="attendedSessions"
                   value={formData.attendedSessions}
                   onChange={handleChange}
                   type="number"
                   placeholder="Attended Sessions"
-                  className="w-full p-2 border rounded"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                 />
               </div>
 
@@ -751,13 +770,13 @@ export default function ReportForm() {
                 <button
                   type="button"
                   onClick={prevStep}
-                  className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                  className="p-4 bg-grey-900 text-white font-bold rounded-lg hover:bg-grey-500 w-[100px]"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                  className="p-4 bg-grey-900 text-white font-bold rounded-lg hover:bg-grey-500 w-[100px]"
                 >
                   Next
                 </button>
@@ -768,10 +787,10 @@ export default function ReportForm() {
           {currentStep === 2 && (
             /* === STEP 2: ASSESSMENT === */
             <form onSubmit={handleSubmit} className="space-y-4">
-              <h2 className="font-bold text-xl">Areas of Achievement</h2>
+              <h2 className="font-bold text-2xl">Areas of Achievement</h2>
               {achievementAreas.map((area) => (
                 <div key={area}>
-                  <label className="block mb-1">
+                  <label className="block mb-1 text-grey-500 font-bold">
                     {area
                       .replace(/([A-Z])/g, " $1")
                       .replace(/^./, (str) => str.toUpperCase())}
@@ -780,25 +799,35 @@ export default function ReportForm() {
                     name={area}
                     value={formData[area]}
                     onChange={handleChange}
-                    className="w-full p-2 border rounded"
+                    className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
                   >
-                    <option value="">Select...</option>
-                    <option value="Exceeding">Exceeding Expectation</option>
-                    <option value="Meeting">Meeting Expectation</option>
-                    <option value="Approaching">Approaching Expectation</option>
-                    <option value="Below">Below Expectation</option>
+                    <option value="" className="text-grey-500">
+                      Select...
+                    </option>
+                    <option value="Exceeding" className="text-grey-500">
+                      Exceeding Expectation
+                    </option>
+                    <option value="Meeting" className="text-grey-500">
+                      Meeting Expectation
+                    </option>
+                    <option value="Approaching" className="text-grey-500">
+                      Approaching Expectation
+                    </option>
+                    <option value="Below" className="text-grey-500">
+                      Below Expectation
+                    </option>
                   </select>
                 </div>
               ))}
 
               <div className="mt-4">
-                <h2 className="font-bold text-xl">Tutor's Comment</h2>
+                <h2 className="font-bold text-2xl mb-2">Tutor's Comment</h2>
                 <textarea
                   name="tutorComment"
                   value={formData.tutorComment}
                   onChange={handleChange}
                   placeholder="Tutor's Comment"
-                  className="w-full p-2 border rounded h-32"
+                  className="w-full p-2 border border-beige-500 hover:border-grey-900 rounded-lg  h-32"
                 />
               </div>
 
@@ -807,13 +836,13 @@ export default function ReportForm() {
                 <button
                   type="button"
                   onClick={prevStep}
-                  className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+                  className=" w-[100px] p-4 bg-grey-900  text-white font-bold rounded-lg hover:bg-gray-500"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+                  className="px-4 py-2 bg-grey-900 text-white rounded-lg font-bold hover:bg-grey-500"
                 >
                   Generate Report
                 </button>
@@ -823,12 +852,25 @@ export default function ReportForm() {
 
           {currentStep === 3 && preview && (
             /* === STEP 3: DOWNLOAD === */
-            <div className="space-y-4">
+            <div className="">
               <div className="text-center">
                 <h2 className="font-bold text-2xl mb-4">Preview & Download</h2>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="mb-4">
+                <button
+                  onClick={() => {
+                    // Go back to Step 0 if you want to create another report
+                    setCurrentStep(0);
+                    setPreview(null);
+                    // setBulkReports([]); // If you want to clear all
+                  }}
+                  className="mt-4 px-4 py-2 bg-grey-900 rounded-lg hover:bg-grey-500 font-bold mb-6 w-full text-white"
+                >
+                  Create Another Report
+                </button>
+              </div>
+              <div className="flex flex-col gap-4 justify-center">
                 {/* Single PDF Download */}
                 <PDFDownloadLink
                   document={
@@ -838,7 +880,7 @@ export default function ReportForm() {
                     />
                   }
                   fileName={`${preview.studentName}_report.pdf`}
-                  className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-center"
+                  className="px-4 py-2 bg-red text-white rounded-lg hover:bg-grey-500 text-center"
                 >
                   {({ loading }) =>
                     loading ? "Loading PDF..." : "Download Report as PDF"
@@ -850,8 +892,8 @@ export default function ReportForm() {
                   className={`px-4 py-2 rounded text-white font-semibold 
                     ${
                       bulkReports.length === 0
-                        ? "bg-gray-400"
-                        : "bg-green-600 hover:bg-green-700"
+                        ? "bg-red"
+                        : "bg-red hover:bg-grey-500"
                     }
                   `}
                 >
@@ -868,7 +910,7 @@ export default function ReportForm() {
                       console.error("Error generating DOCX:", err);
                     }
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-center"
+                  className="px-4 py-2 bg-blue text-white rounded hover:bg-grey-500 text-center"
                 >
                   Download Report as Word DOC
                 </button>
@@ -880,8 +922,8 @@ export default function ReportForm() {
                   className={`px-4 py-2 rounded text-white font-semibold 
                   ${
                     bulkReports.length === 0
-                      ? "bg-gray-400"
-                      : "bg-blue-600 hover:bg-blue-700"
+                      ? "bg-grey-900"
+                      : "bg-blue hover:bg-grey-500"
                   }
                 `}
                 >
@@ -890,20 +932,6 @@ export default function ReportForm() {
                     : "Download All Reports As Word Docs"}
                 </button>
                 {/* Bulk PDF Download */}
-              </div>
-
-              <div>
-                <button
-                  onClick={() => {
-                    // Go back to Step 0 if you want to create another report
-                    setCurrentStep(0);
-                    setPreview(null);
-                    // setBulkReports([]); // If you want to clear all
-                  }}
-                  className="mt-4 px-4 py-2 bg-gray-300 rounded hover:bg-gray-400 font-semibold"
-                >
-                  Create Another Report
-                </button>
               </div>
             </div>
           )}

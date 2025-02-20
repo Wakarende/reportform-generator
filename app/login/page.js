@@ -16,9 +16,9 @@ export default function LoginPage() {
   }, [user, router]);
 
   return (
-    <div className=" h-screen mx-4 my-4">
-      <h1 className="text-2xl font-bold">
-        Sign In to use the Report Generator
+    <div className="w-screen flex flex-col justify-center items-center">
+      <h1 className="text-2xl font-bold mb-6">
+        Sign In To Use Report Generator
       </h1>
       <LoginButton />
     </div>

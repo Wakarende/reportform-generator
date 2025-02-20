@@ -1,23 +1,35 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    darkMode: ["class"],
-    content: [
+  darkMode: ["class"],
+  content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-  	extend: {
-  		colors: {
-  			background: 'var(--background)',
-  			foreground: 'var(--foreground)'
-  		},
-  		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
-  		}
-  	}
+    extend: {
+      colors: {
+        beige: {
+          100: "#F8F4F0",
+          500: "#98908B",
+        },
+        grey: {
+          100: "#F2F2F2",
+          300: "#B3B3B3",
+          500: "#696868",
+          900: "#201F24",
+        },
+        green: "#277C78",
+        lightgreen: "#BBF7D0",
+        yellow: "#F2CDAC",
+        cyan: "#82C9D7",
+        navy: "#626070",
+        red: "C94736",
+        purple: "826CB0",
+        red: "#C94736",
+        blue: "#3F82B2",
+      },
+    },
   },
   plugins: [require("tailwindcss-animate")],
 };

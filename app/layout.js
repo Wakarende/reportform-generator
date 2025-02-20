@@ -19,18 +19,19 @@ const geistMono = localFont({
 
 export default function RootLayout({ children }) {
   const pathname = usePathname();
-  const showSidebar = pathname !== "/";
+  // const showSidebar = pathname !== "/";
+  const showSidebar = !["/", "/login", "/signup"].includes(pathname);
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="app-container flex">
+        <div className="flex">
           {showSidebar && <Sidebar />}
           <AuthProvider
             className={`content ${showSidebar ? "with-sidebar" : ""}`}
           >
-            {children}
+            <div className="p-10">{children}</div>
           </AuthProvider>
         </div>
       </body>

@@ -1,74 +1,119 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "firebase/auth";
 import { auth } from "../../../firebase";
 import { useRouter } from "next/navigation";
-import { HiOutlineDocumentReport } from "react-icons/hi";
-import { RxDashboard } from "react-icons/rx";
-import { GoSignOut } from "react-icons/go";
-import { BsArrowRightShort, BsArrowLeftShort } from "react-icons/bs";
+import {
+  ArrowFatLinesLeft,
+  ArrowFatLinesRight,
+  SquaresFour,
+  Files,
+  SignOut,
+} from "@phosphor-icons/react";
 
 export default function Sidebar() {
-  const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(true);
+  const toggleSidebar = () => setIsOpen((prev) => !prev);
+  const router = useRouter();
+  const menuItems = [
+    { name: "Dashboard", href: "/dashboard", icon: SquaresFour },
+    { name: "Report", href: "/report", icon: Files },
+  ];
 
   const handleSignOut = async () => {
     await signOut(auth);
     router.push("/login");
   };
-
-  const toggleSidebar = () => {
-    setIsOpen((prev) => !prev);
-  };
-
   return (
     <aside
-      className={`bg-[#2E6E59] min-h-screen p-4 flex flex-col justify-between
-        transition-all duration-300
-        ${isOpen ? "w-[250px]" : "w-[70px]"}`}
+      className={`bg-grey-900 min-h-screen p-4 flex flex-col justify-between transition-all duration-300 ${
+        isOpen ? "w-[300px]" : "w-[100px]"
+      }`}
     >
+      <nav>
+        <div>
+          {/* {isOpen && (
+            <h1 className="font-boldest text-white mx-8 my-10 mb-10">
+              Muzikiportal
+            </h1>
+          )} */}
+        </div>
+        <ul className="my-6">
+          {menuItems.map((item) => (
+            <li
+              key={item.href}
+              className={`rounded-lg ${
+                pathname === item.href
+                  ? "bg-white text-grey-900"
+                  : "text-grey-300"
+              } `}
+            >
+              <Link href={item.href}>
+                <div
+                  className={`flex items-center gap-4 px-8 py-4 ${
+                    pathname === item.href ? "bg-white rounded-lg" : ""
+                  }`}
+                >
+                  <item.icon
+                    className={` min-w-[24px] min-h-[24px]  ${
+                      pathname === item.href ? "text-green" : "text-grey-300"
+                    }`}
+                  />
+                  {isOpen && (
+                    <span
+                      className={
+                        pathname === item.href
+                          ? "text-grey-900 font-bold text-base"
+                          : "text-grey-300 font-bold text-base"
+                      }
+                    >
+                      {item.name}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div>
         <button
-          onClick={toggleSidebar}
-          className="text-white mb-4 focus:outline-none"
+          className="py-4 px-8 w-full flex items-center gap-4 font-bold  rounded-lg hover:bg-white text-grey-300 hover:text-grey-900"
+          onClick={handleSignOut}
         >
+          {/* <SignOut size={24} /> */}
+          {/* {isOpen && <span>Sign Out</span>} */}
           {isOpen ? (
-            <BsArrowLeftShort size={24} />
+            <>
+              <SignOut size={24} />
+              <span>Sign Out</span>
+            </>
           ) : (
-            <BsArrowRightShort size={24} />
+            <>
+              <SignOut
+                size={24}
+                className="text-grey-300 min-w-[24px] min-h-[24px]"
+              />
+            </>
           )}
         </button>
-        <nav>
-          <ul className="text-white font-bold mt-4">
-            <li className="hover:underline mt-4">
-              <Link href="/dashboard">
-                <div className="flex items-center gap-2">
-                  <RxDashboard className="h-6 w-6 font-bold" />
-                  {isOpen && <span>Dashboard</span>}
-                </div>
-              </Link>
-            </li>
-            <li className="hover:underline mt-4 ">
-              <Link href="/report">
-                <div className="flex items-center gap-2">
-                  <HiOutlineDocumentReport className="h-6 w-6 font-bold" />
-                  {isOpen && <span>Reports</span>}
-                </div>
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      </div>
-      <div className="mt-4">
         <button
-          onClick={handleSignOut}
-          className="w-full text-white font-bold border border-white py-2 rounded  hover:bg-white hover:text-[#2E6E59]"
+          onClick={toggleSidebar}
+          className="text-white mb-4 focus:outline-none flex items-center gap-4 px-8 py-4 font-bold"
         >
-          <div className="flex items-center justify-center gap-2">
-            <GoSignOut className="font-bold h-6 w-6 " />
-            {isOpen && <span>Sign out</span>}
-          </div>
+          {isOpen ? (
+            <>
+              <ArrowFatLinesLeft size={24} className="text-grey-300" />
+              <span className="text-grey-300 text-nowrap">Minimize Menu</span>
+            </>
+          ) : (
+            <>
+              <ArrowFatLinesRight size={24} className="text-grey-300" />
+            </>
+          )}
         </button>
       </div>
     </aside>

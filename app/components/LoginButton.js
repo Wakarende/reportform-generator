@@ -29,7 +29,7 @@ export default function LoginButton() {
     <div className="mt-4">
       <button
         onClick={handleGoogleSignIn}
-        className="px-4 py-2 border flex gap-2 border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-slate-300 hover:shadow transition duration-150"
+        className="px-4 py-2 border flex gap-2 border-slate-200 bg-grey-100 text-white font-bold dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 hover:border-slate-400 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-slate-300 hover:shadow transition duration-150"
       >
         <Image
           className="w-6 h-6"

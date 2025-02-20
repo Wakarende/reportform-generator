@@ -28,13 +28,13 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="ml-5 my-5">
-      <h1 className="mb-4 font-bold text-2xl ">Welcome: {user.displayName}</h1>
-      <h2 className="font-bold text-xl mb-2">Tools</h2>
+    <div className="">
+      {/* <h1 className="mb-6 font-bold text-4xl ">Welcome: {user.displayName}</h1> */}
+      <h2 className="font-bold text-2xl mb-2">Tools</h2>
 
       <Link href={"/report"} className="mb-4">
         <div className="bg-white p-4 flex items-center gap-4 ">
-          <div className="bg-[#2E6E59] w-[49px] h-[49px] flex items-center justify-center text-white">
+          <div className="bg-green w-[49px] h-[49px] flex items-center justify-center text-white">
             <HiOutlineDocumentReport className="w-10 h-10" />
           </div>
           <div>
