@@ -14,6 +14,7 @@
     "@nextui-org/divider": "^2.2.5",
     "@prisma/client": "^6.0.0",
     "@react-pdf/renderer": "^4.1.5",
+    "@vercel/analytics": "^1.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "docx": "^9.1.1",
