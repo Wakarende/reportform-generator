@@ -31,7 +31,7 @@ export default function RootLayout({ children }) {
           <AuthProvider
             className={`content ${showSidebar ? "with-sidebar" : ""}`}
           >
-            <div className="p-10">{children}</div>
+            <div className="mt-10">{children}</div>
           </AuthProvider>
         </div>
       </body>
