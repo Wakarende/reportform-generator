@@ -7,7 +7,7 @@ export default function Home() {
       <div className="text-center">
         <h1 className="text-2xl font-bold">Welcome to the Report Generator</h1>
         <Link href={"/login"}>
-          <button className="bg-[#2E6E59] hover:underline p-2 rounded-md text-white font-bold">
+          <button className="bg-grey-900 hover:bg-grey-500 p-2 rounded-md text-white font-bold">
             Get Started
           </button>
         </Link>
