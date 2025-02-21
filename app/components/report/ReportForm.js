@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { getApp } from "firebase/app";
 import { getFirestore, collection, getDocs } from "firebase/firestore";
 
+import { Check } from "@phosphor-icons/react";
 // PDF & file utilities
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
@@ -31,6 +32,7 @@ import {
   ImageRun,
   AlignmentType,
   WidthType,
+  BorderStyle,
 } from "docx";
 
 // Your auth context (adjust path if needed)
@@ -76,6 +78,14 @@ const styles = StyleSheet.create({
   commentSection: {
     marginTop: 20,
   },
+  commentBox: {
+    borderWidth: 1,
+    borderColor: "black",
+    borderStyle: "solid",
+    padding: 10,
+    minHeight: 100,
+    width: "100%",
+  },
   footer: {
     marginTop: 30,
     textAlign: "right",
@@ -83,7 +93,6 @@ const styles = StyleSheet.create({
   },
 });
 
-// === PDF Document Component ===
 function MyPdfDocument({ data, tutorName }) {
   return (
     <Document>
@@ -119,55 +128,77 @@ function MyPdfDocument({ data, tutorName }) {
             </Text>
           </View>
         </View>
-
         {/* === Table of Ratings === */}
         <View style={styles.table}>
+          {/* === Header Row === */}
           <View style={[styles.tableRow, { backgroundColor: "#f0f0f0" }]}>
+            {/* Column 1: Category Label */}
             <Text style={[styles.tableCell, styles.tableHeaderCell]}>
               Attitudes and Approaches to Learning
             </Text>
+            {/* Column 2: Exceeding */}
             <Text style={[styles.tableCell, styles.tableHeaderCell]}>
-              Rating
+              Exceeding
+            </Text>
+            {/* Column 3: Meeting */}
+            <Text style={[styles.tableCell, styles.tableHeaderCell]}>
+              Meeting
+            </Text>
+            {/* Column 4: Approaching */}
+            <Text style={[styles.tableCell, styles.tableHeaderCell]}>
+              Approaching
+            </Text>
+            {/* Column 5: Below */}
+            <Text style={[styles.tableCell, styles.tableHeaderCell]}>
+              Below
             </Text>
           </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Punctuality and Attendance</Text>
-            <Text style={styles.tableCell}>{data.punctuality}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>
-              Care and Maintenance of Instrument
-            </Text>
-            <Text style={styles.tableCell}>{data.careOfInstrument}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Frequency of Practice</Text>
-            <Text style={styles.tableCell}>{data.practiceFrequency}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Accuracy</Text>
-            <Text style={styles.tableCell}>{data.pitchAccuracy}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Sense of Rhythm</Text>
-            <Text style={styles.tableCell}>{data.rhythm}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Performance</Text>
-            <Text style={styles.tableCell}>{data.performance}</Text>
-          </View>
-          <View style={styles.tableRow}>
-            <Text style={styles.tableCell}>Creative Potential</Text>
-            <Text style={styles.tableCell}>{data.creativePotential}</Text>
-          </View>
-        </View>
 
+          {/* === Body Rows === */}
+          {[
+            { key: "punctuality", label: "Punctuality and Attendance" },
+            {
+              key: "careOfInstrument",
+              label: "Care and Maintenance of Instrument",
+            },
+            { key: "practiceFrequency", label: "Frequency of Practice" },
+            { key: "pitchAccuracy", label: "Accuracy" },
+            { key: "rhythm", label: "Sense of Rhythm" },
+            { key: "performance", label: "Performance" },
+            { key: "creativePotential", label: "Creative Potential" },
+          ].map((cat) => {
+            const choice = data[cat.key]; // e.g. "Exceeding", "Meeting", etc.
+            return (
+              <View key={cat.key} style={styles.tableRow}>
+                {/* Column 1: Category label */}
+                <Text style={styles.tableCell}>{cat.label}</Text>
+                {/* Column 2: Exceeding check if user chose "Exceeding" */}
+                <Text style={styles.tableCell}>
+                  {choice === "Exceeding" ? "X" : ""}
+                </Text>
+                {/* Column 3: Meeting */}
+                <Text style={styles.tableCell}>
+                  {choice === "Meeting" ? "X" : ""}
+                </Text>
+                {/* Column 4: Approaching */}
+                <Text style={styles.tableCell}>
+                  {choice === "Approaching" ? "X" : ""}
+                </Text>
+                {/* Column 5: Below */}
+                <Text style={styles.tableCell}>
+                  {choice === "Below" ? "X" : ""}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
         {/* === Tutor's Comments === */}
         <View style={styles.commentSection}>
           <Text style={{ fontWeight: "bold" }}>Tutor's Comment:</Text>
-          <Text>{data.tutorComment}</Text>
+          <View style={styles.commentBox}>
+            <Text>{data.tutorComment}</Text>
+          </View>
         </View>
-
         {/* === Footer === */}
         <View style={styles.footer}>
           <Text>Tutor: {tutorName || "N/A"}</Text>
@@ -219,17 +250,29 @@ export async function generateDocxBlob(reportData) {
     });
   }
 
+  const achievementMapping = [
+    { key: "punctuality", label: "Punctuality and Attendance" },
+    { key: "careOfInstrument", label: "Care and Maintenance of Instrument" },
+    { key: "practiceFrequency", label: "Frequency of Practice" },
+    { key: "pitchAccuracy", label: "Accuracy" },
+    { key: "rhythm", label: "Sense of Rhythm" },
+    { key: "performance", label: "Performance" },
+    { key: "creativePotential", label: "Creative Potential" },
+  ];
+
   // 3. Build the table rows for your rating categories
-  const tableRows = [
-    // Header row
+
+  const ratingTableRows = [
+    // Header row with 5 columns
     new TableRow({
       children: [
         new TableCell({
           children: [
             new Paragraph({
+              alignment: AlignmentType.CENTER,
               children: [
                 new TextRun({
-                  text: "Attitudes and Approaches to Learning",
+                  text: "Attitudes & Approaches to Learning",
                   bold: true,
                 }),
               ],
@@ -237,104 +280,56 @@ export async function generateDocxBlob(reportData) {
           ],
         }),
         new TableCell({
-          children: [
-            new Paragraph({
-              children: [
-                new TextRun({
-                  text: "Rating",
-                  bold: true,
-                }),
-              ],
-            }),
-          ],
-        }),
-      ],
-    }),
-
-    // Punctuality
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Punctuality and Attendance")],
+          alignment: AlignmentType.CENTER,
+          children: [new Paragraph("Exceeding")],
         }),
         new TableCell({
-          children: [new Paragraph(reportData.punctuality || "")],
-        }),
-      ],
-    }),
-
-    // Care and Maintenance
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Care and Maintenance of Instrument")],
+          alignment: AlignmentType.CENTER,
+          children: [new Paragraph("Meeting")],
         }),
         new TableCell({
-          children: [new Paragraph(reportData.careOfInstrument || "")],
-        }),
-      ],
-    }),
-
-    // Frequency of Practice
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Frequency of Practice")],
+          alignment: AlignmentType.CENTER,
+          children: [new Paragraph("Approaching")],
         }),
         new TableCell({
-          children: [new Paragraph(reportData.practiceFrequency || "")],
-        }),
-      ],
-    }),
-
-    // Accuracy
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Accuracy")],
-        }),
-        new TableCell({
-          children: [new Paragraph(reportData.pitchAccuracy || "")],
-        }),
-      ],
-    }),
-
-    // Sense of Rhythm
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Sense of Rhythm")],
-        }),
-        new TableCell({
-          children: [new Paragraph(reportData.rhythm || "")],
-        }),
-      ],
-    }),
-
-    // Performance
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Performance")],
-        }),
-        new TableCell({
-          children: [new Paragraph(reportData.performance || "")],
-        }),
-      ],
-    }),
-
-    // Creative Potential
-    new TableRow({
-      children: [
-        new TableCell({
-          children: [new Paragraph("Creative Potential")],
-        }),
-        new TableCell({
-          children: [new Paragraph(reportData.creativePotential || "")],
+          alignment: AlignmentType.CENTER,
+          children: [new Paragraph("Below")],
         }),
       ],
     }),
   ];
+
+  // Loop over the categories and check which rating user selected
+  achievementMapping.forEach((cat) => {
+    const userChoice = reportData[cat.key]; // e.g. "Exceeding", "Meeting", etc.
+
+    ratingTableRows.push(
+      new TableRow({
+        children: [
+          // Column 1: Category label
+          new TableCell({
+            children: [new Paragraph(cat.label)],
+          }),
+          // Column 2: Exceeding
+          new TableCell({
+            children: [new Paragraph(userChoice === "Exceeding" ? "✓" : "")],
+          }),
+          // Column 3: Meeting
+          new TableCell({
+            children: [new Paragraph(userChoice === "Meeting" ? "✓" : "")],
+          }),
+          // Column 4: Approaching
+          new TableCell({
+            children: [new Paragraph(userChoice === "Approaching" ? "✓" : "")],
+          }),
+          // Column 5: Below
+          new TableCell({
+            children: [new Paragraph(userChoice === "Below" ? "✓" : "")],
+          }),
+        ],
+      })
+    );
+  });
 
   // 4. Construct the doc with your sections, paragraphs, table, etc.
   const doc = new DocxDocument({
@@ -387,13 +382,37 @@ export async function generateDocxBlob(reportData) {
           new Paragraph({ text: "" }), // Blank line for spacing
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
-            rows: tableRows,
+            rows: ratingTableRows,
           }),
           new Paragraph({ text: "" }), // Blank line for spacing
           new Paragraph({
             children: [new TextRun({ text: "Tutor's Comment: ", bold: true })],
           }),
+
           new Paragraph({
+            border: {
+              top: {
+                color: "000000",
+                space: 100,
+                style: BorderStyle.SINGLE,
+              },
+              bottom: {
+                color: "000000",
+                space: 100,
+                style: BorderStyle.SINGLE,
+              },
+              left: {
+                color: "000000",
+                space: 100,
+                style: BorderStyle.SINGLE,
+              },
+              right: {
+                color: "000000",
+                space: 100,
+                style: BorderStyle.SINGLE,
+              },
+            },
+            spacing: { before: 100, after: 100 },
             children: [new TextRun(reportData.tutorComment || "N/A")],
           }),
           new Paragraph({ text: "" }), // Blank line for spacing
@@ -416,7 +435,6 @@ export async function generateDocxBlob(reportData) {
   return docxBlob;
 }
 
-// === Simple Step Progress (optional) ===
 function FormProgress({ currentStep, steps }) {
   return (
     <div className="">
@@ -648,7 +666,6 @@ export default function ReportForm() {
           <p className="animate-pulse text-gray-600">Loading...</p>
         </div>
       )}
-
       {!loading && (
         <div className="space-y-6">
           {currentStep === 0 && (
@@ -785,43 +802,197 @@ export default function ReportForm() {
               </div>
             </form>
           )}
-
           {currentStep === 2 && (
-            /* === STEP 2: ASSESSMENT === */
             <form onSubmit={handleSubmit} className="space-y-4">
               <h2 className="font-bold text-2xl">Areas of Achievement</h2>
-              {achievementAreas.map((area) => (
-                <div key={area}>
-                  <label className="block mb-1 text-grey-500 font-bold">
-                    {area
-                      .replace(/([A-Z])/g, " $1")
-                      .replace(/^./, (str) => str.toUpperCase())}
-                  </label>
-                  <select
-                    name={area}
-                    value={formData[area]}
-                    onChange={handleChange}
-                    className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
-                  >
-                    <option value="" className="text-grey-500">
-                      Select...
-                    </option>
-                    <option value="Exceeding" className="text-grey-500">
-                      Exceeding Expectation
-                    </option>
-                    <option value="Meeting" className="text-grey-500">
-                      Meeting Expectation
-                    </option>
-                    <option value="Approaching" className="text-grey-500">
-                      Approaching Expectation
-                    </option>
-                    <option value="Below" className="text-grey-500">
-                      Below Expectation
-                    </option>
-                  </select>
-                </div>
-              ))}
 
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="border-b">
+                    <th className="p-2 border-r w-2/5 text-left">
+                      Attitudes &amp; Approaches to Learning
+                    </th>
+                    <th className="p-2 border-r text-center">Exceeding</th>
+                    <th className="p-2 border-r text-center">Meeting</th>
+                    <th className="p-2 border-r text-center">Approaching</th>
+                    <th className="p-2 text-center">Below</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {achievementAreas.map((area) => (
+                    <tr key={area}>
+                      {/* Category label */}
+                      <td className="p-2 border-b border-r">
+                        {area === "punctuality" &&
+                          "Punctuality and attendance of lessons"}
+                        {area === "careOfInstrument" &&
+                          "Care and maintenance of instrument"}
+                        {area === "practiceFrequency" &&
+                          "Frequency of Practice"}
+                        {area === "pitchAccuracy" && "Pitch Accuracy"}
+                        {area === "rhythm" && "Sense of Rhythm"}
+                        {area === "performance" && "Performance"}
+                        {area === "creativePotential" && "Creative Potential"}
+                      </td>
+
+                      {/* Exceeding */}
+                      <td className="p-2 border-b border-r text-center">
+                        <div className="inline-block relative">
+                          <input
+                            id={`${area}-exceeding`}
+                            type="radio"
+                            name={area}
+                            value="Exceeding"
+                            checked={formData[area] === "Exceeding"}
+                            onChange={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                [area]: "Exceeding",
+                              }))
+                            }
+                            className="sr-only " // hide the native radio
+                          />
+                          <label
+                            htmlFor={`${area}-exceeding`}
+                            className={`flex items-center justify-center w-6 h-6 
+                    border border-beige-500 hover:border-grey-900 rounded-md cursor-pointer 
+                    ${
+                      formData[area] === "Exceeding"
+                        ? "bg-blue-600 border-blue-600"
+                        : ""
+                    }
+                  `}
+                          >
+                            {/* Show the check icon only if selected */}
+                            {formData[area] === "Exceeding" && (
+                              <Check
+                                size={16}
+                                className="text-black font-bold"
+                              />
+                            )}
+                          </label>
+                        </div>
+                      </td>
+
+                      {/* Meeting */}
+                      <td className="p-2 border-b border-r text-center">
+                        <div className="inline-block relative">
+                          <input
+                            id={`${area}-meeting`}
+                            type="radio"
+                            name={area}
+                            value="Meeting"
+                            checked={formData[area] === "Meeting"}
+                            onChange={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                [area]: "Meeting",
+                              }))
+                            }
+                            className="sr-only"
+                          />
+                          <label
+                            htmlFor={`${area}-meeting`}
+                            className={`flex items-center justify-center w-6 h-6 
+                     border border-beige-500 hover:border-grey-900 rounded-md cursor-pointer 
+                    ${
+                      formData[area] === "Meeting"
+                        ? "bg-blue-600 border-blue-600"
+                        : ""
+                    }
+                  `}
+                          >
+                            {formData[area] === "Meeting" && (
+                              <Check
+                                size={16}
+                                className="text-grey-900 font-bold"
+                              />
+                            )}
+                          </label>
+                        </div>
+                      </td>
+
+                      {/* Approaching */}
+                      <td className="p-2 border-b border-r text-center">
+                        <div className="inline-block relative">
+                          <input
+                            id={`${area}-approaching`}
+                            type="radio"
+                            name={area}
+                            value="Approaching"
+                            checked={formData[area] === "Approaching"}
+                            onChange={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                [area]: "Approaching",
+                              }))
+                            }
+                            className="sr-only"
+                          />
+                          <label
+                            htmlFor={`${area}-approaching`}
+                            className={`flex items-center justify-center w-6 h-6 
+                    border border-beige-500 hover:border-grey-900 rounded-md cursor-pointer 
+                    ${
+                      formData[area] === "Approaching"
+                        ? "bg-blue-600 border-blue-600"
+                        : ""
+                    }
+                  `}
+                          >
+                            {formData[area] === "Approaching" && (
+                              <Check
+                                size={16}
+                                className="text-grey-900 font-bold"
+                              />
+                            )}
+                          </label>
+                        </div>
+                      </td>
+
+                      {/* Below */}
+                      <td className="p-2 border-b text-center">
+                        <div className="inline-block relative">
+                          <input
+                            id={`${area}-below`}
+                            type="radio"
+                            name={area}
+                            value="Below"
+                            checked={formData[area] === "Below"}
+                            onChange={() =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                [area]: "Below",
+                              }))
+                            }
+                            className="sr-only"
+                          />
+                          <label
+                            htmlFor={`${area}-below`}
+                            className={`flex items-center justify-center w-6 h-6 
+                    border border-beige-500 hover:border-grey-900 rounded-md cursor-pointer 
+                    ${
+                      formData[area] === "Below"
+                        ? "bg-blue-600 border-blue-600"
+                        : ""
+                    }
+                  `}
+                          >
+                            {formData[area] === "Below" && (
+                              <Check
+                                size={16}
+                                className="text-grey-900 font-bold"
+                              />
+                            )}
+                          </label>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              {/* Tutor Comments */}
               <div className="mt-4">
                 <h2 className="font-bold text-2xl mb-2">Tutor's Comment</h2>
                 <textarea
@@ -829,7 +1000,7 @@ export default function ReportForm() {
                   value={formData.tutorComment}
                   onChange={handleChange}
                   placeholder="Tutor's Comment"
-                  className="w-full p-2 border border-beige-500 hover:border-grey-900 rounded-lg  h-32"
+                  className="w-full p-2 border border-beige-500 hover:border-grey-900 rounded-lg h-32"
                 />
               </div>
 
@@ -838,7 +1009,7 @@ export default function ReportForm() {
                 <button
                   type="button"
                   onClick={prevStep}
-                  className=" w-[100px] p-4 bg-grey-900  text-white font-bold rounded-lg hover:bg-gray-500"
+                  className="w-[100px] p-4 bg-grey-900 text-white font-bold rounded-lg hover:bg-gray-500"
                 >
                   Back
                 </button>
@@ -851,7 +1022,6 @@ export default function ReportForm() {
               </div>
             </form>
           )}
-
           {currentStep === 3 && preview && (
             /* === STEP 3: DOWNLOAD === */
             <div className="">

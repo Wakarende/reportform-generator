@@ -23,3 +23,31 @@ body {
     --radius: 0.5rem;
   }
 }
+
+.tick-radio {
+  /* Hide native radio styling */
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.25rem;
+  /* ~20px */
+  height: 1.25rem;
+  border: 2px solid #ccc;
+  border-radius: 0;
+  /* square corners */
+  cursor: pointer;
+  outline: none;
+  margin: 0;
+  /* remove default margins if needed */
+}
+
+/* When checked, fill background and add a check mark */
+.tick-radio:checked {
+  background-color: white;
+  /* your preferred brand color */
+  border-color: #2563eb;
+  background-image: url("data:image/svg+xml;base64,PHN2Zy...");
+  /* or a unicode ✓ */
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: 90% 90%;
+}
