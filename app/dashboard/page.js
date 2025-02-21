@@ -28,7 +28,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="">
+    <div className="mx-10">
       {/* <h1 className="mb-6 font-bold text-4xl ">Welcome: {user.displayName}</h1> */}
       <h2 className="font-bold text-2xl mb-2">Tools</h2>
 

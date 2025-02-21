@@ -17,8 +17,7 @@ export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const [isDesktop, setIsDesktop] = useState(true);
-  const [isOpen, setIsOpen] = useState(true); // Sidebar toggle for desktop
-
+  const [isOpen, setIsOpen] = useState(true);
   const toggleSidebar = () => setIsOpen((prev) => !prev);
 
   const menuItems = [
@@ -42,7 +41,6 @@ export default function Sidebar() {
   return (
     <>
       {isDesktop ? (
-        /** 🖥️ Desktop Sidebar (with Minimize Button) */
         <aside
           className={`bg-grey-900 min-h-screen p-4 flex flex-col flex-shrink-0 justify-between transition-all duration-300 ${
             isOpen ? "w-[300px]" : "w-[100px]"
@@ -94,7 +92,7 @@ export default function Sidebar() {
               <SignOut size={24} className="flex-shrink-0" />
               {isOpen && <span>Sign Out</span>}
             </button>
-            {/* ✅ Minimize Button Only for Desktop */}
+
             <button
               onClick={toggleSidebar}
               className="text-white mb-4 focus:outline-none flex items-center gap-4 px-8 py-4 font-bold"
@@ -113,7 +111,6 @@ export default function Sidebar() {
           </div>
         </aside>
       ) : (
-        /** 📱 Mobile / Tablet Bottom Navigation (No Minimize Button) */
         <nav className="fixed bottom-0 left-0 w-full bg-grey-900 h-[80px] flex justify-around items-center shadow-lg">
           {menuItems.map((item) => (
             <Link

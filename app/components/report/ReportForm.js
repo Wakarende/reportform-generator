@@ -604,6 +604,8 @@ export default function ReportForm() {
         const pdfBlob = await pdf(
           <MyPdfDocument data={report} tutorName={user?.displayName} />
         ).toBlob();
+
+        zip.file(`${report.studentName}_report.pdf`, pdfBlob);
       }
       const zipBlob = await zip.generateAsync({ type: "blob" });
       saveAs(zipBlob, "reports.zip");
@@ -627,7 +629,7 @@ export default function ReportForm() {
 
   return (
     <div className="bg-white p-8 w-[600px] rounded-lg shadow-lg">
-      <h1 className="font-bold text-xl text-center mb-8 text-4xl text-nowrap">
+      <h1 className="font-bold sm:text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
 
