@@ -476,7 +476,7 @@ function FormProgress({ currentStep, steps }) {
 }
 
 // === Main Multi-Step ReportForm ===
-export default function ReportForm() {
+export default function ReportForm({ preferredName }) {
   const { user } = useAuth();
   const db = getFirestore(getApp());
 
@@ -559,29 +559,6 @@ export default function ReportForm() {
     fetchTutorGroups();
   }, [db]);
 
-  // Fetch schools on mount
-
-  // useEffect(() => {
-  //   const fetchTutorGroups = async () => {
-  //     try {
-  //       const yearGroupsCollection = collection(db, "tutorGroups");
-  //       // Sort them by label in ascending order
-  //       const q = query(yearGroupsCollection, orderBy("label", "asc"));
-  //       const snapshot = await getDocs(q);
-
-  //       const groups = snapshot.docs.map((doc) => ({
-  //         id: doc.id,
-  //         ...doc.data(),
-  //       }));
-  //       setTutorGroups(groups);
-  //     } catch (error) {
-  //       console.error("Failed to fetch tutorGroups", error);
-  //     }
-  //   };
-
-  //   fetchTutorGroups();
-  // }, [db]);
-
   useEffect(() => {
     const fetchSchools = async () => {
       setLoading(true);
@@ -649,7 +626,7 @@ export default function ReportForm() {
       ...formData,
       logo: school.logo || null,
       schoolName: school.name || "N/A",
-      tutorName: user?.displayName || "N/A",
+      tutorName: preferredName || user?.displayName || "N/A",
     };
 
     // Prepare for preview
@@ -693,7 +670,7 @@ export default function ReportForm() {
       const zip = new JSZip();
       for (const report of bulkReports) {
         const pdfBlob = await pdf(
-          <MyPdfDocument data={report} tutorName={user?.displayName} />
+          <MyPdfDocument data={report} tutorName={report.tutorName} />
         ).toBlob();
 
         zip.file(`${report.studentName}_report.pdf`, pdfBlob);
@@ -807,18 +784,11 @@ export default function ReportForm() {
                 <label className="block mb-1 text-grey-500 font-bold">
                   Tutor Group
                 </label>
-                {/* <input
-                  name="tutorGroup"
-                  value={formData.tutorGroup}
-                  onChange={handleChange}
-                  placeholder="Tutor Group"
-                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
-                /> */}
                 <select
                   name="tutorGroup"
                   value={formData.tutorGroup}
                   onChange={handleChange}
-                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900 text-grey-300"
                 >
                   <option value="" className="text-grey-500">
                     Select Tutor Group
@@ -1136,7 +1106,7 @@ export default function ReportForm() {
                   document={
                     <MyPdfDocument
                       data={preview}
-                      tutorName={user?.displayName}
+                      tutorName={preview.tutorName}
                     />
                   }
                   fileName={`${preview.studentName}_report.pdf`}

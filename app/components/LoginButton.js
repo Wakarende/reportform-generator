@@ -3,8 +3,11 @@
 
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../../firebase";
+import { doc, setDoc, getFirestore } from "firebase/firestore";
+import { getApp } from "firebase/app";
 import Image from "next/image";
 export default function LoginButton() {
+  const db = getFirestore(getApp());
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
 
@@ -17,6 +20,16 @@ export default function LoginButton() {
 
       // The signed-in user info.
       const user = result.user;
+
+      await setDoc(
+        doc(db, "users", user.uid),
+        {
+          email: user.email,
+          // you could store other fields you want
+          // e.g. displayName: user.displayName
+        },
+        { merge: true }
+      );
 
       console.log("User Info:", user);
       console.log("Access Token:", token);
