@@ -3,7 +3,13 @@ import React, { useEffect, useState } from "react";
 
 // Firebase
 import { getApp } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query,
+  orderBy,
+} from "firebase/firestore";
 
 import { Check } from "@phosphor-icons/react";
 // PDF & file utilities
@@ -508,7 +514,74 @@ export default function ReportForm() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  //Fetch tutorGroups
+  const [tutorGroups, setTutorGroups] = useState([]);
+
+  useEffect(() => {
+    const fetchTutorGroups = async () => {
+      try {
+        const yearGroupsCollection = collection(db, "tutorGroups");
+        const snapshot = await getDocs(yearGroupsCollection);
+        const groups = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        console.log("Unsorted", groups);
+        // groups.sort((a, b) => a.label.localeCompare(b.label));
+        groups.sort((a, b) => {
+          // If label is "Year 1", "Year 2", "Year 10", etc.
+          // Extract the number by splitting on space or using a regex
+          const numA = parseInt(a.label.replace(/\D/g, ""), 10);
+          const numB = parseInt(b.label.replace(/\D/g, ""), 10);
+
+          // If either is NaN (like "Early Years"), decide how you want to handle it
+          // e.g. put "Early Years" first or last
+          if (isNaN(numA) && isNaN(numB)) {
+            // fallback to string compare if both lack numbers
+            return a.label.localeCompare(b.label);
+          } else if (isNaN(numA)) {
+            // e.g. move "Early Years" to the front
+            return -1;
+          } else if (isNaN(numB)) {
+            return 1;
+          }
+
+          return numA - numB;
+        });
+
+        console.log("Sorted", groups);
+        setTutorGroups(groups);
+      } catch (err) {
+        console.error("Failed to fetch tutor groups", err);
+      }
+    };
+    fetchTutorGroups();
+  }, [db]);
+
   // Fetch schools on mount
+
+  // useEffect(() => {
+  //   const fetchTutorGroups = async () => {
+  //     try {
+  //       const yearGroupsCollection = collection(db, "tutorGroups");
+  //       // Sort them by label in ascending order
+  //       const q = query(yearGroupsCollection, orderBy("label", "asc"));
+  //       const snapshot = await getDocs(q);
+
+  //       const groups = snapshot.docs.map((doc) => ({
+  //         id: doc.id,
+  //         ...doc.data(),
+  //       }));
+  //       setTutorGroups(groups);
+  //     } catch (error) {
+  //       console.error("Failed to fetch tutorGroups", error);
+  //     }
+  //   };
+
+  //   fetchTutorGroups();
+  // }, [db]);
+
   useEffect(() => {
     const fetchSchools = async () => {
       setLoading(true);
@@ -734,13 +807,28 @@ export default function ReportForm() {
                 <label className="block mb-1 text-grey-500 font-bold">
                   Tutor Group
                 </label>
-                <input
+                {/* <input
                   name="tutorGroup"
                   value={formData.tutorGroup}
                   onChange={handleChange}
                   placeholder="Tutor Group"
                   className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
-                />
+                /> */}
+                <select
+                  name="tutorGroup"
+                  value={formData.tutorGroup}
+                  onChange={handleChange}
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900"
+                >
+                  <option value="" className="text-grey-500">
+                    Select Tutor Group
+                  </option>
+                  {tutorGroups.map((group) => (
+                    <option key={group.id} value={group.label}>
+                      {group.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
