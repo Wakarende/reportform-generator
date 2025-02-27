@@ -712,7 +712,7 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="bg-white p-8 w-[600px] rounded-lg shadow-lg">
+    <div className="bg-white p-8 rounded-lg shadow-lg w-[750px] mx-auto my-10">
       <h1 className="font-bold sm:text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
@@ -760,11 +760,11 @@ export default function ReportForm({ preferredName }) {
               <button
                 disabled={!selectSchool}
                 onClick={nextStep}
-                className={`px-4 py-2 rounded-lg text-white font-semibold mt-4
+                className={`p-4 rounded-lg text-white font-semibold mt-4
                 ${
                   selectSchool
                     ? "bg-grey-900 w-[100px] p-4 hover:bg-grey-500"
-                    : "bg-grey-500"
+                    : "bg-grey-900"
                 }
               `}
               >
@@ -782,7 +782,7 @@ export default function ReportForm({ preferredName }) {
               }}
               className="space-y-4"
             >
-              <h2 className="font-bold text-2xl">Student Information</h2>
+              <h2 className="font-bold text-xl">Student Information</h2>
               <div className="mb-4">
                 <label className="block mb-1 text-grey-500 font-bold">
                   Student Name
@@ -804,7 +804,7 @@ export default function ReportForm({ preferredName }) {
                   name="tutorGroup"
                   value={formData.tutorGroup}
                   onChange={handleChange}
-                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900 text-grey-300"
+                  className="w-full border border-beige-500 rounded-lg px-5 py-3 mb-4 hover:border-grey-900 text-grey-900"
                 >
                   <option value="" className="text-grey-500">
                     Select Tutor Group
@@ -878,25 +878,31 @@ export default function ReportForm({ preferredName }) {
           )}
           {currentStep === 2 && (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <h2 className="font-bold text-2xl">Areas of Achievement</h2>
+              <h2 className="font-bold text-xl">Areas of Achievement</h2>
 
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b">
-                    <th className="p-2 border-r w-2/5 text-left">
+                    <th className="p-2 border-r w-2/5 text-left text-nowrap text-sm">
                       Attitudes &amp; Approaches to Learning
                     </th>
-                    <th className="p-2 border-r text-center">Exceeding</th>
-                    <th className="p-2 border-r text-center">Meeting</th>
-                    <th className="p-2 border-r text-center">Approaching</th>
-                    <th className="p-2 text-center">Below</th>
+                    <th className="p-2 border-r text-center text-sm">
+                      Exceeding
+                    </th>
+                    <th className="p-2 border-r text-center text-sm">
+                      Meeting
+                    </th>
+                    <th className="p-2 border-r text-center text-sm">
+                      Approaching
+                    </th>
+                    <th className="p-2 text-center text-sm">Below</th>
                   </tr>
                 </thead>
                 <tbody>
                   {achievementAreas.map((area) => (
                     <tr key={area}>
                       {/* Category label */}
-                      <td className="p-2 border-b border-r">
+                      <td className="p-2 border-b border-r text-sm text-grey-500">
                         {area === "punctuality" &&
                           "Punctuality and attendance of lessons"}
                         {area === "careOfInstrument" &&
@@ -1100,9 +1106,8 @@ export default function ReportForm({ preferredName }) {
             /* === STEP 3: DOWNLOAD === */
             <div className="">
               <div className="text-center">
-                <h2 className="font-bold text-2xl mb-4">Preview & Download</h2>
+                <h2 className="font-bold text-xl mb-4">Preview & Download</h2>
               </div>
-
               <div className="mb-4">
                 <button
                   onClick={() => {
@@ -1126,7 +1131,7 @@ export default function ReportForm({ preferredName }) {
                     />
                   }
                   fileName={`${preview.studentName}_report.pdf`}
-                  className="px-4 py-2 bg-red text-white rounded-lg hover:bg-grey-500 text-center"
+                  className="px-4 py-2 bg-red text-white rounded-lg hover:bg-grey-500 text-center font-bold"
                 >
                   {({ loading }) =>
                     loading ? "Loading PDF..." : "Download Report as PDF"
@@ -1156,9 +1161,9 @@ export default function ReportForm({ preferredName }) {
                       console.error("Error generating DOCX:", err);
                     }
                   }}
-                  className="px-4 py-2 bg-blue text-white rounded hover:bg-grey-500 text-center"
+                  className="px-4 py-2 bg-blue text-white rounded hover:bg-grey-500 text-center font-bold"
                 >
-                  Download Report as Word DOC
+                  Download Report as DOCX
                 </button>
 
                 {/* Bulk DOCX Download */}
@@ -1173,9 +1178,7 @@ export default function ReportForm({ preferredName }) {
                   }
                 `}
                 >
-                  {loading
-                    ? "Downloading..."
-                    : "Download All Reports As Word Docs"}
+                  {loading ? "Downloading..." : "Download All Reports As DOCXs"}
                 </button>
                 {/* Bulk PDF Download */}
               </div>
