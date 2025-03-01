@@ -31,5 +31,11 @@ module.exports = {
       },
     },
   },
+  screens: {
+    sm: { max: "395px" },
+    md: { min: "400px", max: "640px" },
+    lg: { min: "641px", max: "1023px" },
+    xl: { min: "1024px" },
+  },
   plugins: [require("tailwindcss-animate")],
 };

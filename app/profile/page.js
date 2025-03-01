@@ -79,7 +79,7 @@ export default function ProfilePage() {
   return (
     <div className="mx-10">
       <h2 className="text-2xl font-bold mb-8">Saved Reports</h2>
-      <div className="p-6 max-w-6xl mx-auto bg-white shadow-sm rounded-lg w-screen text-sm">
+      <div className="p-6 max-w-6xl mx-auto bg-white shadow-sm rounded-lg w-screen text-sm sm:w-[80%]">
         {/* === Top Bar with Search & Sorting === */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           {/* Search Bar */}
@@ -264,9 +264,6 @@ export default function ProfilePage() {
             </button>
             <button className=" px-3 py-1 rounded-lg text-grey-900 w-10 h-10 border border-beige-500">
               4
-            </button>
-            <button className=" px-3 py-1 rounded-lg text-grey-900 w-10 h-10 border border-beige-500">
-              5
             </button>
           </div>
           <div>

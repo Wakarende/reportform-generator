@@ -712,7 +712,7 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="bg-white p-8 rounded-lg shadow-lg w-[750px] mx-auto my-10">
+    <div className="bg-white p-8 rounded-lg shadow-lg xl: w-[750px] lg: w-[700px] mx-auto my-10">
       <h1 className="font-bold sm:text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
