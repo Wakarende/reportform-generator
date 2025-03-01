@@ -5,50 +5,210 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { HiOutlineDocumentReport } from "react-icons/hi";
+import { Files, CaretRight, PlusCircle } from "@phosphor-icons/react";
+import { FileText, Users, Music, Upload } from "lucide-react";
+
+const stats = [
+  {
+    id: 1,
+    title: "Reports Generated",
+    value: "45",
+    icon: FileText,
+    change: "+12.3%",
+    period: "from last month",
+  },
+  {
+    id: 2,
+    title: "Total Students",
+    value: "28",
+    icon: Users,
+    change: "+4.6%",
+    period: "from last month",
+  },
+];
+
+const recentStudents = [
+  {
+    id: 1,
+    name: "Janea",
+    school: "Nairobi International School",
+    instrument: "Violin",
+    date: "Feb 27",
+  },
+  {
+    id: 2,
+    name: "Janice",
+    school: "Nairobi International School",
+    instrument: "Flute",
+    date: "Feb 27",
+  },
+  { id: 3, name: "Jane", school: "Viraj", instrument: "Flute", date: "Feb 27" },
+  {
+    id: 4,
+    name: "Janice",
+    school: "Nairobi International School",
+    instrument: "Flute",
+    date: "Feb 27",
+  },
+];
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!user) {
-      router.push("/login");
-    }
+    if (!user) router.push("/login");
   }, [user, router]);
 
-  const handleSignOut = async () => {
-    await signOut(auth);
-    router.push("/login");
+  if (!user) return <p>Loading...</p>;
+
+  const clickNewReport = () => {
+    router.push("/report");
   };
 
-  if (!user) {
-    return <p>Loading...</p>;
-  }
+  const clickViewAll = () => {
+    router.push("/profile");
+  };
 
   return (
-    <div className="mx-10">
-      {/* <h1 className="mb-6 font-bold text-4xl ">Welcome: {user.displayName}</h1> */}
-      <h2 className="font-bold text-2xl mb-2">Tools</h2>
-
-      <Link href={"/report"} className="mb-4">
-        <div className="bg-white p-4 flex items-center gap-4 ">
-          <div className="bg-green w-[49px] h-[49px] flex items-center justify-center text-white">
-            <HiOutlineDocumentReport className="w-10 h-10" />
+    <div className="min-h-screen px-10 py-6 max-w-[1400px] mx-auto">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="flex flex-col md:flex-row md:items-center justify-between mb-8"
+      >
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-gray-500">
+            Welcome back, manage your students and reports
+          </p>
+        </div>
+        <div className="flex gap-4">
+          <button
+            onClick={clickNewReport}
+            className="bg-black text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-500 transition-all"
+          >
+            <PlusCircle size={18} /> New Report
+          </button>
+          <button className="border border-beige-500 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-100 transition-all">
+            <Upload size={18} /> Upload Data
+          </button>
+        </div>
+      </motion.div>
+      {/* Stats Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"
+      >
+        {stats.map((stat) => (
+          <div
+            key={stat.id}
+            className="bg-white p-6 rounded-lg shadow-sm border border-beige-500 flex items-center gap-4"
+          >
+            <div className="flex flex-col w-full">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm tracking-tight text-grey-500">
+                  {stat.title}
+                </p>
+                <div className=""></div>
+                <stat.icon className="w-8 h-8 text-grey-900 bg-grey-100 p-1.5 rounded-full" />
+              </div>
+              <h2 className="text-3xl font-bold text-grey-900 mb-2">
+                {stat.value}
+              </h2>
+              <p className="text-sm text-green">
+                {stat.change}{" "}
+                <span className="text-grey-500">{stat.period}</span>
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="text-[#6b7280] font-bold text-sm">Generate Reports</p>
-            <p className="font-bold text-lg">Generate Report For Students</p>
+        ))}
+      </motion.div>
+      {/* Report & Upload Sections */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6"
+      >
+        <div className="bg-white p-6 rounded-lg shadow-sm border border-beige-500">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-grey-900">
+              Generate Reports
+            </h3>
+            <Files className="w-8 h-8 text-grey-900 bg-grey-100 p-1.5 rounded-full" />
+          </div>
+          <p className="text-grey-500 text-sm">
+            Quickly generate comprehensive reports based on student performance
+            data, instrument progress, and attendance.
+          </p>
+          <button
+            onClick={clickNewReport}
+            className="mt-4 w-full bg-grey-900 text-white py-2 rounded-lg hover:bg-grey-500 transition-all"
+          >
+            Create New Report
+          </button>
+        </div>
+
+        <div className="bg-white p-6 rounded-lg shadow-sm border border-beige-500">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-grey-900">Upload Data</h3>
+            <Upload className="w-8 h-8 text-grey-900 bg-grey-100 p-1.5 rounded-full" />
+          </div>
+
+          <p className="text-grey-500 text-sm">
+            Import student data to streamline report creation.
+          </p>
+          <button className="mt-4 w-full border border-gray-300 py-2 rounded-lg hover:bg-gray-100 transition-all">
+            Upload Data Files
+          </button>
+        </div>
+      </motion.div>
+      {/* Recent Students */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+        className="bg-white p-6 rounded-lg shadow-sm border border-beige-500"
+      >
+        <div className="text-grey-900 flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold text-grey-900 mb-4">
+            Recent Students
+          </h3>
+          <div className="flex items-center gap-1 font-semibold hover:underline">
+            <button onClick={clickViewAll}>View All</button>
+            <CaretRight className="" />
           </div>
         </div>
-      </Link>
-      {/* <button
-        onClick={handleSignOut}
-        className="bg-blue-500 text-white font-bold p-2 rounded-md"
-      >
-        Sign Out
-      </button> */}
+        <div className="max-h-60 overflow-y-auto">
+          <ul>
+            {recentStudents.map((student) => (
+              <li
+                key={student.id}
+                className="flex justify-between py-3 bg-[#f9fafb] rounded-lg px-4 mb-4"
+              >
+                <div>
+                  <p className="font-semibold">{student.name}</p>
+                  <p className="text-sm text-gray-500">{student.school}</p>
+                </div>
+                <div className="flex flex-col items-end">
+                  <p className="text-sm text-grey-500 border rounded-xl border-beige-500 px-1.5">
+                    {student.instrument}
+                  </p>
+                  <p className="text-sm text-grey-500">{student.date}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </motion.div>
     </div>
   );
 }
