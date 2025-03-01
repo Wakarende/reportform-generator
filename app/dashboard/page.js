@@ -6,8 +6,6 @@ import { useEffect } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { HiOutlineDocumentReport } from "react-icons/hi";
 import { Files, CaretRight, PlusCircle } from "@phosphor-icons/react";
 import { FileText, Users, Music, Upload } from "lucide-react";
 
@@ -74,7 +72,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen px-10 py-6 max-w-[1400px] mx-auto">
+    <div className="min-h-screen px-10 py-6 max-w-[1400px] mx-auto pb-24">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -123,8 +121,8 @@ export default function DashboardPage() {
               <h2 className="text-3xl font-bold text-grey-900 mb-2">
                 {stat.value}
               </h2>
-              <p className="text-sm text-green">
-                {stat.change}{" "}
+              <p className="text-sm text-green fo">
+                <span className="font-bold">{stat.change} </span>
                 <span className="text-grey-500">{stat.period}</span>
               </p>
             </div>
