@@ -71,6 +71,10 @@ export default function DashboardPage() {
     router.push("/profile");
   };
 
+  const clickUploadData = () => {
+    router.push("/students");
+  };
+
   return (
     <div className="min-h-screen ml-[calc(5%-10px)] py-6 max-w-[1400px] mx-auto pb-24">
       {/* Header */}
@@ -93,7 +97,10 @@ export default function DashboardPage() {
           >
             <PlusCircle size={18} /> New Report
           </button>
-          <button className="border border-beige-500 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-100 transition-all">
+          <button
+            onClick={clickUploadData}
+            className="border border-beige-500 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-100 transition-all"
+          >
             <Upload size={18} /> Upload Data
           </button>
         </div>
@@ -164,7 +171,10 @@ export default function DashboardPage() {
           <p className="text-grey-500 text-sm">
             Import student data to streamline report creation.
           </p>
-          <button className="mt-4 w-full border border-gray-300 py-2 rounded-lg hover:bg-gray-100 transition-all">
+          <button
+            onClick={clickUploadData}
+            className="mt-4 w-full border border-beige-500 py-2 rounded-lg hover:bg-grey-100 transition-all hover:border-grey-900"
+          >
             Upload Data Files
           </button>
         </div>
