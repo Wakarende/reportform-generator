@@ -27,6 +27,7 @@ import {
   PDFDownloadLink,
   pdf,
 } from "@react-pdf/renderer";
+import { useSearchParams } from "next/navigation";
 
 // Renamed docx imports to avoid conflict with react-pdf Document
 import {
@@ -123,6 +124,15 @@ export default function ReportForm({ preferredName }) {
 
   //Fetch tutorGroups
   const [tutorGroups, setTutorGroups] = useState([]);
+
+  const searchParams = useSearchParams();
+  const studentId = searchParams.get("studentId");
+
+  useEffect(() => {
+    if (studentId) {
+      fetchStudentData(studentId);
+    }
+  }, [studentId]);
 
   useEffect(() => {
     const fetchTutorGroups = async () => {
