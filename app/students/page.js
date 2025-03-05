@@ -2,15 +2,26 @@
 import React, { useEffect, useState } from "react";
 import Papa from "papaparse";
 import { getApp } from "firebase/app";
-import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+  serverTimestamp,
+  deleteDoc,
+} from "firebase/firestore";
 import {
   CloudArrowUp,
   FilePlus,
   MagnifyingGlass,
   UploadSimple,
   Trash,
+  PencilSimpleLine,
 } from "@phosphor-icons/react";
 import { useAuth } from "../context/AuthContext";
+import AddStudentModal from "../components/students/AddStudentModal";
 
 export default function StudentsPage() {
   const { user } = useAuth();
@@ -18,7 +29,14 @@ export default function StudentsPage() {
 
   const [students, setStudents] = useState([]);
   const [file, setFile] = useState(null);
-
+  const [editRowId, setEditRowId] = useState(null);
+  const [editFields, setEditFields] = useState({
+    name: "",
+    grade: "",
+    school: "",
+    instrument: "",
+  });
+  const [showAddModal, setShowAddModal] = useState(false);
   useEffect(() => {
     if (user) {
       fetchStudents();
@@ -55,201 +73,6 @@ export default function StudentsPage() {
       "played instrument",
     ],
   };
-
-  // const parseCSV = (file) => {
-  //   Papa.parse(file, {
-  //     header: true, // Ensure first row is treated as headers
-  //     skipEmptyLines: true, // Remove empty rows
-  //     dynamicTyping: true, // Convert numbers automatically
-  //     delimiter: ",", // Ensure proper parsing
-  //     complete: async (result) => {
-  //       console.log("Raw CSV Output:", result.data);
-
-  //       if (result.data.length === 0) {
-  //         console.error("CSV file appears empty or invalid.");
-  //         return;
-  //       }
-
-  //       // **Normalize headers and map them**
-  //       const rawHeaders = Object.keys(result.data[0]).map((h) =>
-  //         h.toLowerCase().trim()
-  //       );
-
-  //       console.log("Normalized Headers:", rawHeaders);
-
-  //       // **Header mapping logic**
-  //       const columnIndex = {};
-  //       Object.keys(HEADER_MAP).forEach((key) => {
-  //         for (let possibleName of HEADER_MAP[key]) {
-  //           const foundHeader = rawHeaders.find(
-  //             (h) =>
-  //               h.replace(/[^a-z0-9]/g, "") ===
-  //               possibleName.toLowerCase().replace(/[^a-z0-9]/g, "")
-  //           );
-  //           if (foundHeader) {
-  //             columnIndex[key] = foundHeader; // Store the matched header
-  //             break;
-  //           }
-  //         }
-  //       });
-
-  //       console.log("Detected Header Mapping:", columnIndex);
-
-  //       // **Check if all required fields exist**
-  //       const missingFields = Object.keys(HEADER_MAP).filter(
-  //         (key) => !columnIndex[key]
-  //       );
-  //       if (missingFields.length > 0) {
-  //         console.error("Missing required fields in CSV:", missingFields);
-  //         return;
-  //       }
-
-  //       // **Normalize row keys dynamically**
-  //       const mappedData = result.data
-  //         .map((row, index) => {
-  //           console.log(`Row ${index}:`, row);
-
-  //           // Create a new object with properly mapped fields
-  //           const normalizedRow = {
-  //             name: row[columnIndex.name]?.toString().trim() || "Unknown",
-  //             school: row[columnIndex.school]?.toString().trim() || "Unknown",
-  //             grade: row[columnIndex.grade]?.toString().trim() || "Unknown",
-  //             instrument:
-  //               row[columnIndex.instrument]?.toString().trim() || "Unknown",
-  //             lastReport: null,
-  //             reports: [],
-  //           };
-
-  //           console.log(`Mapped Student ${index}:`, normalizedRow);
-  //           return normalizedRow;
-  //         })
-  //         .filter((student) => student.name !== "Unknown"); // Remove empty records
-
-  //       if (mappedData.length === 0) {
-  //         console.error("No valid students found in CSV.");
-  //         return;
-  //       }
-
-  //       // **Log data before adding to Firestore**
-  //       console.log("Final Data to Upload to Firestore:", mappedData);
-
-  //       try {
-  //         for (let student of mappedData) {
-  //           await addDoc(
-  //             collection(db, "users", user.uid, "students"),
-  //             student
-  //           );
-  //         }
-
-  //         console.log("CSV Data successfully added to Firestore!");
-  //         fetchStudents(); // Refresh UI
-  //       } catch (error) {
-  //         console.error("Error uploading to Firestore:", error);
-  //       }
-  //     },
-  //   });
-  // };
-
-  // const parseCSV = (file) => {
-  //   Papa.parse(file, {
-  //     header: true, // Ensure first row is treated as headers
-  //     skipEmptyLines: true, // Remove empty rows
-  //     dynamicTyping: true, // Convert numbers automatically
-  //     delimiter: ",", // Ensure proper parsing
-  //     complete: async (result) => {
-  //       console.log("Raw CSV Output:", result.data);
-
-  //       if (result.data.length === 0) {
-  //         console.error("CSV file appears empty or invalid.");
-  //         return;
-  //       }
-
-  //       // **Normalize headers and map them**
-  //       const rawHeaders = Object.keys(result.data[0]).map((h) =>
-  //         h.toLowerCase().trim()
-  //       );
-
-  //       console.log("Normalized Headers:", rawHeaders);
-
-  //       // **Header mapping logic**
-  //       const columnIndex = {};
-  //       Object.keys(HEADER_MAP).forEach((key) => {
-  //         for (let possibleName of HEADER_MAP[key]) {
-  //           const foundHeader = rawHeaders.find(
-  //             (h) =>
-  //               h.replace(/[^a-z0-9]/g, "") ===
-  //               possibleName.toLowerCase().replace(/[^a-z0-9]/g, "")
-  //           );
-  //           if (foundHeader) {
-  //             columnIndex[key] = foundHeader; // Store the matched header
-  //             break;
-  //           }
-  //         }
-  //       });
-
-  //       console.log("Detected Header Mapping:", columnIndex);
-
-  //       // **Check if all required fields exist**
-  //       const missingFields = Object.keys(HEADER_MAP).filter(
-  //         (key) => !columnIndex[key]
-  //       );
-  //       if (missingFields.length > 0) {
-  //         console.error("Missing required fields in CSV:", missingFields);
-  //         return;
-  //       }
-
-  //       // **Normalize row keys dynamically**
-  //       const mappedData = result.data
-  //         .map((row, index) => {
-  //           console.log(`Row ${index}:`, row);
-
-  //           // Extracting values using the correct column names
-  //           const normalizedRow = {
-  //             name: row[columnIndex.name]
-  //               ? row[columnIndex.name].toString().trim()
-  //               : "Unknown",
-  //             school: row[columnIndex.school]
-  //               ? row[columnIndex.school].toString().trim()
-  //               : "Unknown",
-  //             grade: row[columnIndex.grade]
-  //               ? row[columnIndex.grade].toString().trim()
-  //               : "Unknown",
-  //             instrument: row[columnIndex.instrument]
-  //               ? row[columnIndex.instrument].toString().trim()
-  //               : "Unknown",
-  //             lastReport: null,
-  //             reports: [],
-  //           };
-
-  //           console.log(`Mapped Student ${index}:`, normalizedRow);
-  //           return normalizedRow;
-  //         })
-  //         .filter((student) => student.name !== "Unknown"); // Remove empty records
-
-  //       if (mappedData.length === 0) {
-  //         console.error("No valid students found in CSV.");
-  //         return;
-  //       }
-
-  //       // **Log data before adding to Firestore**
-  //       console.log("Final Data to Upload to Firestore:", mappedData);
-
-  //       try {
-  //         for (let student of mappedData) {
-  //           await addDoc(
-  //             collection(db, "users", user.uid, "students"),
-  //             student
-  //           );
-  //         }
-
-  //         console.log("CSV Data successfully added to Firestore!");
-  //         fetchStudents(); // Refresh UI
-  //       } catch (error) {
-  //         console.error("Error uploading to Firestore:", error);
-  //       }
-  //     },
-  //   });
-  // };
 
   const parseCSV = (file) => {
     Papa.parse(file, {
@@ -355,6 +178,79 @@ export default function StudentsPage() {
     }
   };
 
+  const handleEdit = (student) => {
+    setEditRowId(student.id);
+
+    setEditFields({
+      name: student.name || "",
+      grade: student.grade || "",
+      school: student.school || "",
+      instrument: student.instrument || "",
+    });
+  };
+
+  const handleCancelEdit = () => {
+    setEditRowId(null);
+    setEditFields({ name: "", grade: "", school: "", instrument: "" });
+  };
+
+  const handleSaveEdit = async (studentId) => {
+    try {
+      const docRef = doc(db, "users", user.uid, "students", studentId);
+      await updateDoc(docRef, {
+        name: editFields.name.trim() || "Unknown",
+        grade: editFields.grade.trim() || "Unknown",
+        school: editFields.school.trim() || "Unknown",
+        instrument: editFields.instrument.trim() || "Unknown",
+      });
+      console.log("Student updated in Firestore");
+
+      // Refresh the list
+      await fetchStudents();
+
+      // Reset editing
+      setEditRowId(null);
+      setEditFields({ name: "", grade: "", school: "", instrument: "" });
+    } catch (err) {
+      console.error("Error updating student:", err);
+    }
+  };
+
+  const handleAddStudent = async (newStudentData) => {
+    try {
+      await addDoc(collection(db, "users", user.uid, "students"), {
+        ...newStudentData,
+        name: newStudentData.name.trim() || "Unknown",
+        grade: newStudentData.grade.trim() || "Unknown",
+        school: newStudentData.school.trim() || "Unknown",
+        instrument: newStudentData.instrument.trim() || "Unknown",
+        lastReport: null,
+        reports: [],
+      });
+      console.log("New student created!");
+      setShowAddModal(false);
+      fetchStudents();
+    } catch (err) {
+      console.error("Error creating new student:", err);
+    }
+  };
+
+  const handleDeleteStudent = async (studentId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this student?"
+    );
+
+    if (!confirmed) return;
+    try {
+      const docRef = doc(db, "users", user.uid, "students", studentId);
+      await deleteDoc(docRef);
+
+      fetchStudents();
+    } catch (err) {
+      console.error("Error deleting student:", err);
+    }
+  };
+
   return (
     <div className="w-full min-h-screen mx-auto py-6 px-10 overflow-auto">
       {/* Upload Section */}
@@ -415,55 +311,14 @@ export default function StudentsPage() {
                 className="border border-gray-300 rounded-lg pl-10 py-2 text-gray-900 text-sm focus:outline-none"
               />
             </div>
-            <button className="bg-gray-900 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-700">
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="bg-grey-900 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-500"
+            >
               <FilePlus size={20} /> Add Student
             </button>
           </div>
         </div>
-
-        {/* Placeholder when no students are imported */}
-        {/* {students.length === 0 ? (
-          <div className="text-center text-gray-500 p-10">
-            <UploadSimple size={40} className="mx-auto text-gray-400 mb-2" />
-            <p className="font-semibold">No students imported yet</p>
-            <p className="text-sm">Upload a CSV file to get started</p>
-            <button className="bg-gray-900 text-white px-4 py-2 mt-4 rounded-lg flex items-center gap-2 hover:bg-gray-700 mx-auto">
-              <UploadSimple size={20} /> Upload CSV
-            </button>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse border border-gray-300">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="border p-3 text-left">Name</th>
-                  <th className="border p-3 text-left">Grade</th>
-                  <th className="border p-3 text-left">School</th>
-                  <th className="border p-3 text-left">Last Report</th>
-                  <th className="border p-3 text-left">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((student, index) => (
-                  <tr key={index} className="border-t">
-                    <td className="border p-3 text-gray-900">{student.name}</td>
-                    <td className="border p-3 text-gray-900">
-                      {student.grade}
-                    </td>
-                    <td className="border p-3 text-gray-900">
-                      {student.school}
-                    </td>
-                    <td className="border p-3">
-                      <button className="text-blue-600 hover:underline">
-                        Create Report
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )} */}
         {students.length === 0 ? (
           <p className="text-center text-gray-500">No students imported yet.</p>
         ) : (
@@ -474,57 +329,144 @@ export default function StudentsPage() {
                 <th className="border p-3 text-left">Grade</th>
                 <th className="border p-3 text-left">School</th>
                 <th className="border p-3 text-left">Instrument</th>
-                <th className="border p-3 text-left">Last Report</th>
+                {/* <th className="border p-3 text-left">Last Report</th> */}
                 <th className="border p-3 text-left">Actions</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
-              {students.map((student) => (
-                <tr key={student.id} className="border-t">
-                  <td className="border p-3">{student.name}</td>
-                  <td className="border p-3">{student.grade}</td>
-                  <td className="border p-3">{student.school}</td>
-                  <td className="border p-3">{student.instrument}</td>
-                  <td className="border p-3">
-                    {student.lastReport || "No report"}
-                  </td>
-                  {/* <td className="border p-3 flex gap-3">
-                    <button
-                      onClick={() =>
-                        (window.location.href = `/report?studentId=${student.id}`)
-                      }
-                      className="bg-gray-900 text-white px-3 py-1 rounded-lg"
+              {students.map((student) => {
+                const isEditing = editRowId === student.id;
+
+                if (isEditing) {
+                  // Editing row
+                  return (
+                    <tr key={student.id} className="border-t">
+                      {/* 4 Fields */}
+                      <td className="border p-3">
+                        <input
+                          className="border rounded w-full px-2 py-1"
+                          value={editFields.name}
+                          onChange={(e) =>
+                            setEditFields({
+                              ...editFields,
+                              name: e.target.value,
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="border p-3">
+                        <input
+                          className="border rounded w-full px-2 py-1"
+                          value={editFields.grade}
+                          onChange={(e) =>
+                            setEditFields({
+                              ...editFields,
+                              grade: e.target.value,
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="border p-3">
+                        <input
+                          className="border rounded w-full px-2 py-1"
+                          value={editFields.school}
+                          onChange={(e) =>
+                            setEditFields({
+                              ...editFields,
+                              school: e.target.value,
+                            })
+                          }
+                        />
+                      </td>
+                      <td className="border p-3">
+                        <input
+                          className="border rounded w-full px-2 py-1"
+                          value={editFields.instrument}
+                          onChange={(e) =>
+                            setEditFields({
+                              ...editFields,
+                              instrument: e.target.value,
+                            })
+                          }
+                        />
+                      </td>
+
+                      {/* 5th column: actions (Save, Cancel) */}
+                      <td className="border p-3 flex gap-2">
+                        <button
+                          onClick={() => handleSaveEdit(student.id)}
+                          className="bg-green-600 text-white px-3 py-1 rounded"
+                        >
+                          Save
+                        </button>
+                        <button
+                          onClick={handleCancelEdit}
+                          className="bg-gray-500 text-white px-3 py-1 rounded"
+                        >
+                          Cancel
+                        </button>
+                      </td>
+
+                      {/* 6th column: Delete (could be blank or something else while editing) */}
+                      <td className="border p-3" />
+                    </tr>
+                  );
+                } else {
+                  // Normal row
+                  return (
+                    <tr
+                      key={student.id}
+                      className="border-t text-grey-500 text-sm"
                     >
-                      Create Report
-                    </button>
-                    <button className="text-red-600">
-                      <Trash size={20} />
-                    </button>
-                  </td> */}
-                  <td className="border p-3 flex gap-3">
-                    <button
-                      onClick={() => {
-                        window.location.href = `/report?studentId=${
-                          student.id
-                        }&name=${encodeURIComponent(
-                          student.name
-                        )}&school=${encodeURIComponent(
-                          student.school
-                        )}&instrument=${encodeURIComponent(
-                          student.instrument
-                        )}&grade=${encodeURIComponent(student.grade)}`;
-                      }}
-                      className="bg-gray-900 text-white px-3 py-1 rounded-lg"
-                    >
-                      Create Report
-                    </button>
-                  </td>
-                </tr>
-              ))}
+                      {/* 4 Fields */}
+                      <td className="border p-3">{student.name}</td>
+                      <td className="border p-3">{student.grade}</td>
+                      <td className="border p-3">{student.school}</td>
+                      <td className="border p-3">{student.instrument}</td>
+
+                      {/* 5th column: Actions (Create, Edit) */}
+                      <td className="border p-3 flex gap-2">
+                        <button
+                          onClick={() => {
+                            window.location.href = `/report?studentId=${student.id}`;
+                          }}
+                          className="bg-grey-900 hover:bg-grey-500 text-white px-3 py-1 rounded-lg"
+                        >
+                          Create Report
+                        </button>
+                      </td>
+
+                      {/* 6th column: Delete (Trash Icon) */}
+                      <td className="border p-3 ">
+                        <button onClick={() => handleEdit(student)}>
+                          <PencilSimpleLine
+                            size={20}
+                            className="text-green hover:text-green mr-2"
+                          />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteStudent(student.id)}
+                          className="text-red hover:text-red"
+                        >
+                          <Trash size={20} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                }
+              })}
             </tbody>
           </table>
         )}
       </div>
+      {/* Render the AddStudentModal if showModal is true  */}
+      {showAddModal && (
+        <AddStudentModal
+          onSave={handleAddStudent}
+          onClose={() => setShowAddModal(false)}
+        />
+      )}
     </div>
   );
 }

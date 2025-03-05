@@ -7,9 +7,12 @@ import {
   getFirestore,
   collection,
   getDocs,
+  getDoc,
+  updateDoc,
   addDoc,
   serverTimestamp,
   query,
+  doc,
   orderBy,
 } from "firebase/firestore";
 
@@ -128,11 +131,46 @@ export default function ReportForm({ preferredName }) {
   const searchParams = useSearchParams();
   const studentId = searchParams.get("studentId");
 
+  const fetchStudentData = async (id) => {
+    if (!user) return;
+    try {
+      const studentDocRef = doc(db, "users", user.uid, "students", id);
+      const snapshot = await getDoc(studentDocRef);
+      if (snapshot.exists()) {
+        const student = snapshot.data();
+        console.log("Fetched student:", student);
+
+        // Auto-fill the form with student data
+        setFormData((prev) => ({
+          ...prev,
+          studentName: student.name || "",
+          tutorGroup: student.grade || "",
+          instrument: student.instrument || "",
+        }));
+
+        if (student.school) {
+          const matchedSchool = schools.find(
+            (sch) => sch.name === student.school
+          );
+          if (matchedSchool) {
+            setSelectSchool(matchedSchool.id);
+
+            setCurrentStep(1);
+          }
+        }
+      } else {
+        console.warn("No such student doc found!");
+      }
+    } catch (err) {
+      console.error("Error fetching student data:", err);
+    }
+  };
+
   useEffect(() => {
-    if (studentId) {
+    if (user && studentId && schools.length > 0) {
       fetchStudentData(studentId);
     }
-  }, [studentId]);
+  }, [user, studentId, schools]);
 
   useEffect(() => {
     const fetchTutorGroups = async () => {
@@ -246,13 +284,19 @@ export default function ReportForm({ preferredName }) {
       tutorName: preferredName || user?.displayName || "N/A",
     };
 
-    if (user?.uid) {
+    if (user?.uid && studentId) {
       try {
         await addDoc(collection(db, "users", user.uid, "reports"), {
           ...reportData,
           createdAt: serverTimestamp(),
         });
         console.log("Report added to Firestore");
+
+        const studentRef = doc(db, "users", user, uid, "students", studentId);
+        await updateDoc(studentRef, {
+          lastReport: serverTimestamp(),
+        });
+        console.log("Student lastReport udpated");
       } catch (err) {
         console.error("Error adding report to Firestore:", err);
       }

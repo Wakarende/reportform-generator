@@ -12,6 +12,7 @@ import {
   Files,
   SignOut,
   User,
+  Student,
 } from "@phosphor-icons/react";
 
 export default function Sidebar() {
@@ -25,6 +26,7 @@ export default function Sidebar() {
     { name: "Dashboard", href: "/dashboard", icon: SquaresFour },
     { name: "Report", href: "/report", icon: Files },
     { name: "Profile", href: "/profile", icon: User },
+    { name: "Students", href: "/students", icon: User },
   ];
 
   const handleSignOut = async () => {
