@@ -27,6 +27,7 @@ module.exports = {
         red: "C94736",
         purple: "826CB0",
         red: "#C94736",
+        redder: "#FF0000",
         blue: "#3F82B2",
       },
     },

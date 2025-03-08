@@ -55,7 +55,8 @@ import { generateDocxBlob } from "./WordDocument";
 function FormProgress({ currentStep, steps }) {
   return (
     <div className="mb-4">
-      <div className=" flex justify-between items-center">
+      {/* Desktop View */}
+      <div className="hidden md:flex justify-between items-center">
         {steps.map((step, index) => (
           <React.Fragment key={step}>
             <div className="flex flex-col items-center">
@@ -81,6 +82,22 @@ function FormProgress({ currentStep, steps }) {
             )}
           </React.Fragment>
         ))}
+      </div>
+
+      {/* Mobile View */}
+      <div className="md:hidden flex items-center justify-between px-4">
+        <div>
+          <p className="text-sm  text-grey-500">
+            Step {currentStep + 1} of {steps.length}
+          </p>
+          <div className="flex-1 h-2 rounded-full mt-2 w-full">
+            <div
+              className="h-2 bg-green rounded-full"
+              style={{ width: `${((currentStep + 1) / steps.length) * 500}%` }}
+            />
+          </div>
+        </div>
+        <p className="text-sm text-grey-500">{steps[currentStep]}</p>
       </div>
     </div>
   );
@@ -369,7 +386,7 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="bg-white p-8 rounded-lg shadow-lg xl:w-[750px] lg: w-[700px]  ml-[calc(3%-10px)] my-10 h-auto pb-24">
+    <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-xl mx-auto my-10 h-auto pb-24">
       <h1 className="font-bold sm:text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
@@ -390,40 +407,74 @@ export default function ReportForm({ preferredName }) {
         </div>
       )}
       {!loading && (
-        <div className="space-y-6">
+        <div className="space-y-6 w-full max-w-lg mx-auto">
           {currentStep === 0 && (
             /* === STEP 0: SELECT SCHOOL === */
             <div>
               <h3 className="text-grey-500 font-bold mb-2 text-2xl">
                 Select School:
               </h3>
-              <select
-                onChange={(e) => setSelectSchool(e.target.value)}
-                className="py-3 px-5 border border-grey-900 rounded-lg bg-white mb-2 w-full"
-              >
-                <option value="" className="text-base text-grey-500 mb-2">
-                  Choose a School
-                </option>
-                {schools.map((school) => (
-                  <option
-                    key={school.id}
-                    value={school.id}
-                    className="text-grey-500"
-                  >
-                    {school.name}
+              <div className="hidden md:block">
+                <select
+                  onChange={(e) => setSelectSchool(e.target.value)}
+                  className="py-3 px-5 border border-grey-900 rounded-lg bg-white mb-2 w-full"
+                >
+                  <option value="" className="text-base text-grey-500 mb-2">
+                    Choose a School
                   </option>
+                  {schools.map((school) => (
+                    <option
+                      key={school.id}
+                      value={school.id}
+                      className="text-grey-500"
+                    >
+                      {school.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {/* Mobile View: Buttons instead of dropdown */}
+              <div className="block md:hidden space-y-3">
+                <label className="text-grey-500 font-bold text-lg">
+                  Select School:
+                </label>
+                {schools.map((school) => (
+                  <label
+                    key={school.id}
+                    className={`flex items-center gap-3 px-4 py-3 border rounded-lg cursor-pointer 
+        ${
+          selectSchool === school.id
+            ? "border-grey-900 bg-gray-100"
+            : "border-beige-500 hover:border-grey-900"
+        }`}
+                  >
+                    <input
+                      type="radio"
+                      name="school"
+                      value={school.id}
+                      checked={selectSchool === school.id}
+                      onChange={(e) => setSelectSchool(e.target.value)}
+                      className="hidden"
+                    />
+                    <div className="w-5 h-5 border border-gray-400 rounded-full flex items-center justify-center">
+                      {selectSchool === school.id && (
+                        <div className="w-3 h-3 bg-grey-900 rounded-full"></div>
+                      )}
+                    </div>
+                    {school.name}
+                  </label>
                 ))}
-              </select>
+              </div>
               <button
                 disabled={!selectSchool}
                 onClick={nextStep}
-                className={`p-4 rounded-lg text-white font-semibold mt-4
-                ${
-                  selectSchool
-                    ? "bg-grey-900 w-[100px] p-4 hover:bg-grey-500"
-                    : "bg-grey-900"
-                }
-              `}
+                className={`p-4 rounded-lg text-white font-semibold mt-4 w-full
+    ${
+      selectSchool
+        ? "bg-grey-900 hover:bg-grey-500"
+        : "bg-grey-900 cursor-not-allowed"
+    }
+  `}
               >
                 Next
               </button>
