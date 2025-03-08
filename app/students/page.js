@@ -37,6 +37,7 @@ export default function StudentsPage() {
     instrument: "",
   });
   const [showAddModal, setShowAddModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   useEffect(() => {
     if (user) {
       fetchStudents();
@@ -251,6 +252,15 @@ export default function StudentsPage() {
     }
   };
 
+  //Search students
+  const searchLower = searchTerm.toLowerCase().trim();
+
+  const filteredStudents = students.filter((student) => {
+    const nameMatch = student.name.toLowerCase().includes(searchLower) || false;
+
+    return nameMatch;
+  });
+
   return (
     <div className="w-full min-h-screen mx-auto py-6 px-4 md:px-10 overflow-auto pb-24">
       {/* Upload Section */}
@@ -327,6 +337,8 @@ export default function StudentsPage() {
                 type="text"
                 placeholder="Search students..."
                 className="border border-gray-300 rounded-lg pl-10 py-2 text-gray-900 text-sm focus:outline-none"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
             {/* Add Student Button */}
@@ -359,12 +371,12 @@ export default function StudentsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {students.map((student) => {
+                    {filteredStudents.map((student) => {
                       const isEditing = editRowId === student.id;
                       if (isEditing) {
                         return (
                           <tr key={student.id} className="border-t">
-                            <td className="border p-3 ">
+                            <td className="border  p-3 ">
                               <input
                                 className="border rounded w-full px-2 py-1"
                                 value={editFields.name}
@@ -415,13 +427,13 @@ export default function StudentsPage() {
                             <td className="border p-3 flex gap-2">
                               <button
                                 onClick={() => handleSaveEdit(student.id)}
-                                className="bg-green-600 text-white px-3 py-1 rounded"
+                                className="bg-grey-900 text-white px-3 py-1 rounded"
                               >
                                 Save
                               </button>
                               <button
                                 onClick={handleCancelEdit}
-                                className="bg-gray-500 text-white px-3 py-1 rounded"
+                                className="border border-beige-500 hover:border-grey-900  px-3 py-1 rounded"
                               >
                                 Cancel
                               </button>
@@ -436,7 +448,7 @@ export default function StudentsPage() {
                             className="border-t text-grey-500 text-sm"
                           >
                             <td className="border p-3">{student.name}</td>
-                            <td className="border p-3">{student.grade}</td>
+                            <td className=" p-3">{student.grade}</td>
                             <td className="border p-3">{student.school}</td>
                             <td className="border p-3">{student.instrument}</td>
                             <td className="border p-3 flex gap-2">
@@ -444,7 +456,7 @@ export default function StudentsPage() {
                                 onClick={() => {
                                   window.location.href = `/report?studentId=${student.id}`;
                                 }}
-                                className="bg-grey-900 hover:bg-grey-500 text-white px-3 py-1 rounded-lg"
+                                className="bg-grey-900 hover:bg-grey-500 text-white px-3 py-3 rounded-lg"
                               >
                                 Create Report
                               </button>
@@ -473,7 +485,7 @@ export default function StudentsPage() {
             </div>
             {/* MOBILE CARD VIEW */}
             <div className="block md:hidden space-y-4">
-              {students.map((student) => {
+              {filteredStudents.map((student) => {
                 const isEditing = editRowId === student.id;
                 if (!isEditing) {
                   // Normal "card" view
