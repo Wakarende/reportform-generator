@@ -2,60 +2,124 @@
 
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
 import { motion } from "framer-motion";
 import { Files, CaretRight, PlusCircle } from "@phosphor-icons/react";
 import { FileText, Users, Music, Upload } from "lucide-react";
-
-const stats = [
-  {
-    id: 1,
-    title: "Reports Generated",
-    value: "45",
-    icon: FileText,
-    change: "+12.3%",
-    period: "from last month",
-  },
-  {
-    id: 2,
-    title: "Total Students",
-    value: "28",
-    icon: Users,
-    change: "+4.6%",
-    period: "from last month",
-  },
-];
-
-const recentStudents = [
-  {
-    id: 1,
-    name: "Janea",
-    school: "Nairobi International School",
-    instrument: "Violin",
-    date: "Feb 27",
-  },
-  {
-    id: 2,
-    name: "Janice",
-    school: "Nairobi International School",
-    instrument: "Flute",
-    date: "Feb 27",
-  },
-  { id: 3, name: "Jane", school: "Viraj", instrument: "Flute", date: "Feb 27" },
-  {
-    id: 4,
-    name: "Janice",
-    school: "Nairobi International School",
-    instrument: "Flute",
-    date: "Feb 27",
-  },
-];
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  query,
+  orderBy,
+} from "firebase/firestore";
+import { getApp } from "firebase/app";
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const router = useRouter();
+  const [totalReports, setTotalReports] = useState(0);
+  const [totalStudents, setTotalStudents] = useState(0);
+  const [students, setRecentStudents] = useState([]);
+
+  const stats = [
+    {
+      id: 1,
+      title: "Reports Generated",
+      value: totalReports,
+      icon: FileText,
+      // change: "+12.3%",
+      // period: "from last month",
+    },
+    {
+      id: 2,
+      title: "Total Students",
+      value: totalStudents,
+      icon: Users,
+      // change: "+4.6%",
+      // period: "from last month",
+    },
+  ];
+
+  const recentStudents = [
+    {
+      id: 1,
+      name: "Janea",
+      school: "Nairobi International School",
+      instrument: "Violin",
+      date: "Feb 27",
+    },
+    {
+      id: 2,
+      name: "Janice",
+      school: "Nairobi International School",
+      instrument: "Flute",
+      date: "Feb 27",
+    },
+    {
+      id: 3,
+      name: "Jane",
+      school: "Viraj",
+      instrument: "Flute",
+      date: "Feb 27",
+    },
+    {
+      id: 4,
+      name: "Janice",
+      school: "Nairobi International School",
+      instrument: "Flute",
+      date: "Feb 27",
+    },
+  ];
+
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchData = async () => {
+      const db = getFirestore(getApp());
+      const reportsRef = collection(db, "users", user.uid, "reports");
+
+      try {
+        //fetch all reports
+        const snapshot = await getDocs(reportsRef);
+        const reports = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        setTotalReports(reports.length);
+
+        const uniqueStudents = new Set(
+          reports.map((report) => report.studentName)
+        );
+        setTotalStudents(uniqueStudents.size);
+
+        const sortedReports = reports
+          .sort((a, b) => b.createdAt.toDate() - a.createdAt.toDate()) // Sort by latest date
+          .slice(0, 5) // Get last 5 reports
+          .map((report) => ({
+            id: report.id,
+            name: report.studentName || "N/A",
+            school: report.schoolName || "N/A",
+            instrument: report.instrument || "N/A",
+            date: report.createdAt
+              ? report.createdAt.toDate().toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                })
+              : "N/A",
+          }));
+
+        setRecentStudents(sortedReports);
+      } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+      }
+    };
+    fetchData();
+  }),
+    [user];
 
   useEffect(() => {
     if (!user) router.push("/login");
@@ -76,7 +140,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen ml-[calc(5%-10px)] py-6 max-w-[1400px] mx-auto pb-24">
+    <div className="min-h-screen px-3 py-6 w-full mx-auto pb-24">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -86,19 +150,23 @@ export default function DashboardPage() {
       >
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-500">
+          <p className="text-gray-500 mb-4 mt-2">
             Welcome back, manage your students and reports
           </p>
         </div>
         <div className="flex gap-4">
           <button
-            onClick={clickNewReport}
+            onClick={() => {
+              router.push("/report");
+            }}
             className="bg-black text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-500 transition-all"
           >
             <PlusCircle size={18} /> New Report
           </button>
           <button
-            onClick={clickUploadData}
+            onClick={() => {
+              router.push("/students");
+            }}
             className="border border-beige-500 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-100 transition-all"
           >
             <Upload size={18} /> Upload Data
@@ -155,7 +223,9 @@ export default function DashboardPage() {
             data, instrument progress, and attendance.
           </p>
           <button
-            onClick={clickNewReport}
+            onClick={() => {
+              router.push("/report");
+            }}
             className="mt-4 w-full bg-grey-900 text-white py-2 rounded-lg hover:bg-grey-500 transition-all"
           >
             Create New Report
@@ -172,7 +242,9 @@ export default function DashboardPage() {
             Import student data to streamline report creation.
           </p>
           <button
-            onClick={clickUploadData}
+            onClick={() => {
+              router.push("/students");
+            }}
             className="mt-4 w-full border border-beige-500 py-2 rounded-lg hover:bg-grey-100 transition-all hover:border-grey-900"
           >
             Upload Data Files
@@ -191,13 +263,19 @@ export default function DashboardPage() {
             Recent Students
           </h3>
           <div className="flex items-center gap-1 font-semibold hover:underline">
-            <button onClick={clickViewAll}>View All</button>
+            <button
+              onClick={() => {
+                router.push("/profile");
+              }}
+            >
+              View All
+            </button>
             <CaretRight className="" />
           </div>
         </div>
         <div className="max-h-60 overflow-y-auto">
           <ul>
-            {recentStudents.map((student) => (
+            {students.map((student) => (
               <li
                 key={student.id}
                 className="flex justify-between py-3 bg-[#f9fafb] rounded-lg px-4 mb-4"
