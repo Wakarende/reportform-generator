@@ -13,12 +13,12 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 import {
-  CloudArrowUp,
+  Plus,
   FilePlus,
   MagnifyingGlass,
   UploadSimple,
+  PencilSimple,
   Trash,
-  PencilSimpleLine,
 } from "@phosphor-icons/react";
 import { useAuth } from "../context/AuthContext";
 import AddStudentModal from "../components/students/AddStudentModal";
@@ -252,24 +252,41 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen mx-auto py-6 px-10 overflow-auto">
+    <div className="w-full min-h-screen mx-auto py-6 px-4 md:px-10 overflow-auto pb-24">
       {/* Upload Section */}
       <h1 className="font-bold text-3xl text-grey-900 mb-4">Students</h1>
-      <div className="bg-white w-full max-w-[1400px] p-6 rounded-lg shadow-sm border border-beige-500 flex item-center gap-8">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-2">
+
+      {/* CHANGED: made container responsive */}
+      <div
+        className="
+          bg-white 
+          w-full 
+          max-w-[1400px] 
+          mx-auto 
+          p-4 
+          md:p-6 
+          rounded-lg 
+          shadow-sm 
+          border 
+          border-beige-500 
+          flex 
+          flex-col 
+          md:flex-row
+          items-start
+          gap-4
+          md:gap-8
+        "
+      >
+        <div className="flex-1 w-full">
+          <h2 className="text-xl font-bold text-grey-900 mb-2">
             Upload Students
           </h2>
-          <p className="text-gray-500">Import students from a CSV file</p>
-
-          <div className="border border-dashed border-gray-300 rounded-lg p-6 text-center mt-4 cursor-pointer hover:border-gray-900">
+          <p className="text-grey-500">Import students from a CSV file</p>
+          <div className="border border-dashed border-beige-500 rounded-lg p-6 text-center mt-4 cursor-pointer hover:border-grey-900 w-full">
             <label htmlFor="file-upload" className="block cursor-pointer">
-              <CloudArrowUp size={36} className="text-gray-400 mx-auto" />
-              <p className="text-gray-600 font-semibold">
-                Drag and drop your file here
-              </p>
-              <p className="text-gray-400 text-sm">or click to browse files</p>
-              <p className="text-gray-500 text-xs">Accepts CSV files only</p>
+              <UploadSimple size={36} className="text-grey-900 mx-auto mb-2" />
+              <p className="text-grey-900 font-bold">Upload CSV file</p>
+              <p className="text-grey-500 text-xs">Accepts CSV files only</p>
               <input
                 type="file"
                 id="file-upload"
@@ -280,26 +297,27 @@ export default function StudentsPage() {
             </label>
           </div>
         </div>
-        <div className="mt-4 flex items-center gap-4">
+
+        <div className="flex-1 mt-4 md:mt-0 items-center">
           <div className="text-gray-500 text-sm space-y-1">
             <p>✅ CSV format with headers</p>
-            <p>✅ Required columns: name, grade, school</p>
+            <p>✅ Required columns: Name, Grade, School and Instrument </p>
             <p>⚠️ Max file size: 5MB</p>
-            <button className="bg-gray-900 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-700">
-              <UploadSimple size={20} /> Select CSV File
-            </button>
           </div>
         </div>
       </div>
 
       {/* Students List */}
-      <div className="bg-white p-6 mt-6 rounded-lg shadow border border-gray-300">
-        <div className="flex justify-between items-center mb-4">
+      <div className="bg-white p-4 md:p-6 mt-6 rounded-lg shadow border border-gray-300">
+        {/* CHANGED: stacked on mobile, row on md+ */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Students List</h2>
-            <p className="text-gray-500">{students.length} students imported</p>
+            <p className="text-gray-500">{students.length} students</p>
           </div>
-          <div className="flex items-center gap-3">
+          {/* Right side: search + Add */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            {/* Search */}
             <div className="relative">
               <MagnifyingGlass
                 size={18}
@@ -311,41 +329,223 @@ export default function StudentsPage() {
                 className="border border-gray-300 rounded-lg pl-10 py-2 text-gray-900 text-sm focus:outline-none"
               />
             </div>
+            {/* Add Student Button */}
             <button
               onClick={() => setShowAddModal(true)}
               className="bg-grey-900 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-grey-500"
             >
-              <FilePlus size={20} /> Add Student
+              <Plus size={20} /> Add Student
             </button>
           </div>
         </div>
+
         {students.length === 0 ? (
-          <p className="text-center text-gray-500">No students imported yet.</p>
+          <p className="text-center text-grey-500">No students imported yet.</p>
         ) : (
-          <table className="w-full border-collapse border border-gray-300">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="border p-3 text-left">Name</th>
-                <th className="border p-3 text-left">Grade</th>
-                <th className="border p-3 text-left">School</th>
-                <th className="border p-3 text-left">Instrument</th>
-                {/* <th className="border p-3 text-left">Last Report</th> */}
-                <th className="border p-3 text-left">Actions</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <>
+            {/* DESKTOP/TABLET TABLE VIEW */}
+            <div className="hidden md:block">
+              {/* CHANGED: wrapped in overflow-x-auto */}
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse border border-gray-300">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="border p-3 text-left">Name</th>
+                      <th className="border p-3 text-left">Grade</th>
+                      <th className="border p-3 text-left">School</th>
+                      <th className="border p-3 text-left">Instrument</th>
+                      <th className="border p-3 text-left">Actions</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {students.map((student) => {
+                      const isEditing = editRowId === student.id;
+                      if (isEditing) {
+                        return (
+                          <tr key={student.id} className="border-t">
+                            <td className="border p-3 ">
+                              <input
+                                className="border rounded w-full px-2 py-1"
+                                value={editFields.name}
+                                onChange={(e) =>
+                                  setEditFields({
+                                    ...editFields,
+                                    name: e.target.value,
+                                  })
+                                }
+                              />
+                            </td>
+                            <td className="border p-3">
+                              <input
+                                className="border rounded w-full px-2 py-1"
+                                value={editFields.grade}
+                                onChange={(e) =>
+                                  setEditFields({
+                                    ...editFields,
+                                    grade: e.target.value,
+                                  })
+                                }
+                              />
+                            </td>
+                            <td className="border p-3">
+                              <input
+                                className="border rounded w-full px-2 py-1"
+                                value={editFields.school}
+                                onChange={(e) =>
+                                  setEditFields({
+                                    ...editFields,
+                                    school: e.target.value,
+                                  })
+                                }
+                              />
+                            </td>
+                            <td className="border p-3">
+                              <input
+                                className="border rounded w-full px-2 py-1"
+                                value={editFields.instrument}
+                                onChange={(e) =>
+                                  setEditFields({
+                                    ...editFields,
+                                    instrument: e.target.value,
+                                  })
+                                }
+                              />
+                            </td>
+                            <td className="border p-3 flex gap-2">
+                              <button
+                                onClick={() => handleSaveEdit(student.id)}
+                                className="bg-green-600 text-white px-3 py-1 rounded"
+                              >
+                                Save
+                              </button>
+                              <button
+                                onClick={handleCancelEdit}
+                                className="bg-gray-500 text-white px-3 py-1 rounded"
+                              >
+                                Cancel
+                              </button>
+                            </td>
+                            <td className="border p-3" />
+                          </tr>
+                        );
+                      } else {
+                        return (
+                          <tr
+                            key={student.id}
+                            className="border-t text-grey-500 text-sm"
+                          >
+                            <td className="border p-3">{student.name}</td>
+                            <td className="border p-3">{student.grade}</td>
+                            <td className="border p-3">{student.school}</td>
+                            <td className="border p-3">{student.instrument}</td>
+                            <td className="border p-3 flex gap-2">
+                              <button
+                                onClick={() => {
+                                  window.location.href = `/report?studentId=${student.id}`;
+                                }}
+                                className="bg-grey-900 hover:bg-grey-500 text-white px-3 py-1 rounded-lg"
+                              >
+                                Create Report
+                              </button>
+                            </td>
+                            <td className="border p-3 ">
+                              <button onClick={() => handleEdit(student)}>
+                                <PencilSimple
+                                  size={20}
+                                  className="text-green hover:text-green mr-2"
+                                />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteStudent(student.id)}
+                                className="text-red hover:text-red"
+                              >
+                                <Trash size={20} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      }
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            {/* MOBILE CARD VIEW */}
+            <div className="block md:hidden space-y-4">
               {students.map((student) => {
                 const isEditing = editRowId === student.id;
-
-                if (isEditing) {
-                  // Editing row
+                if (!isEditing) {
+                  // Normal "card" view
                   return (
-                    <tr key={student.id} className="border-t">
-                      {/* 4 Fields */}
-                      <td className="border p-3">
+                    <div
+                      key={student.id}
+                      className="border border-gray-200 rounded-lg p-4 flex flex-col gap-2"
+                    >
+                      {/* Top row: Name + Edit/Delete icons */}
+                      <div className="flex justify-between items-center">
+                        <h3 className="text-lg font-bold text-gray-900">
+                          {student.name}
+                        </h3>
+                        <div className="flex gap-2">
+                          <button onClick={() => handleEdit(student)}>
+                            <PencilSimple
+                              size={20}
+                              className="text-green font-bold"
+                            />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteStudent(student.id)}
+                          >
+                            <Trash size={20} className="text-red font-bold" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Middle row: Grade, School, Instrument */}
+                      <div className="text-sm text-gray-700">
+                        <p>
+                          <span className="font-semibold">Grade: </span>
+                          {student.grade}
+                        </p>
+                        <p>
+                          <span className="font-semibold">School: </span>
+                          {student.school}
+                        </p>
+                        <p>
+                          <span className="font-semibold">Instrument: </span>
+                          {student.instrument}
+                        </p>
+                      </div>
+
+                      {/* Bottom row: "Create Report" button */}
+                      <div>
+                        <button
+                          onClick={() =>
+                            (window.location.href = `/report?studentId=${student.id}`)
+                          }
+                          className="bg-gray-900 hover:bg-gray-800 text-white px-3 py-3 rounded-md text-sm  font-bold w-full"
+                        >
+                          Create Report
+                        </button>
+                      </div>
+                    </div>
+                  );
+                } else {
+                  // Editing "card" view
+                  return (
+                    <div
+                      key={student.id}
+                      className="border border-gray-200 rounded-lg p-4 flex flex-col gap-2"
+                    >
+                      <div className="flex justify-between items-center">
+                        <h3 className="text-lg font-bold text-gray-900">
+                          Editing {student.name}
+                        </h3>
+                      </div>
+                      <div className="flex flex-col gap-2">
                         <input
-                          className="border rounded w-full px-2 py-1"
+                          className="border rounded px-2 py-1"
                           value={editFields.name}
                           onChange={(e) =>
                             setEditFields({
@@ -354,10 +554,8 @@ export default function StudentsPage() {
                             })
                           }
                         />
-                      </td>
-                      <td className="border p-3">
                         <input
-                          className="border rounded w-full px-2 py-1"
+                          className="border rounded px-2 py-1"
                           value={editFields.grade}
                           onChange={(e) =>
                             setEditFields({
@@ -366,10 +564,8 @@ export default function StudentsPage() {
                             })
                           }
                         />
-                      </td>
-                      <td className="border p-3">
                         <input
-                          className="border rounded w-full px-2 py-1"
+                          className="border rounded px-2 py-1"
                           value={editFields.school}
                           onChange={(e) =>
                             setEditFields({
@@ -378,10 +574,8 @@ export default function StudentsPage() {
                             })
                           }
                         />
-                      </td>
-                      <td className="border p-3">
                         <input
-                          className="border rounded w-full px-2 py-1"
+                          className="border rounded px-2 py-1"
                           value={editFields.instrument}
                           onChange={(e) =>
                             setEditFields({
@@ -390,76 +584,30 @@ export default function StudentsPage() {
                             })
                           }
                         />
-                      </td>
-
-                      {/* 5th column: actions (Save, Cancel) */}
-                      <td className="border p-3 flex gap-2">
+                      </div>
+                      <div className="flex gap-2 mt-2 w-full">
                         <button
                           onClick={() => handleSaveEdit(student.id)}
-                          className="bg-green-600 text-white px-3 py-1 rounded"
+                          className="bg-green text-white px-3 py-1 rounded bg-grey-900 w-full"
                         >
                           Save
                         </button>
                         <button
                           onClick={handleCancelEdit}
-                          className="bg-gray-500 text-white px-3 py-1 rounded"
+                          className="border border-beige-500 hover:border-grey-900  px-3 py-1 rounded w-full"
                         >
                           Cancel
                         </button>
-                      </td>
-
-                      {/* 6th column: Delete (could be blank or something else while editing) */}
-                      <td className="border p-3" />
-                    </tr>
-                  );
-                } else {
-                  // Normal row
-                  return (
-                    <tr
-                      key={student.id}
-                      className="border-t text-grey-500 text-sm"
-                    >
-                      {/* 4 Fields */}
-                      <td className="border p-3">{student.name}</td>
-                      <td className="border p-3">{student.grade}</td>
-                      <td className="border p-3">{student.school}</td>
-                      <td className="border p-3">{student.instrument}</td>
-
-                      {/* 5th column: Actions (Create, Edit) */}
-                      <td className="border p-3 flex gap-2">
-                        <button
-                          onClick={() => {
-                            window.location.href = `/report?studentId=${student.id}`;
-                          }}
-                          className="bg-grey-900 hover:bg-grey-500 text-white px-3 py-1 rounded-lg"
-                        >
-                          Create Report
-                        </button>
-                      </td>
-
-                      {/* 6th column: Delete (Trash Icon) */}
-                      <td className="border p-3 ">
-                        <button onClick={() => handleEdit(student)}>
-                          <PencilSimpleLine
-                            size={20}
-                            className="text-green hover:text-green mr-2"
-                          />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteStudent(student.id)}
-                          className="text-red hover:text-red"
-                        >
-                          <Trash size={20} />
-                        </button>
-                      </td>
-                    </tr>
+                      </div>
+                    </div>
                   );
                 }
               })}
-            </tbody>
-          </table>
+            </div>
+          </>
         )}
       </div>
+
       {/* Render the AddStudentModal if showModal is true  */}
       {showAddModal && (
         <AddStudentModal
