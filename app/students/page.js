@@ -262,7 +262,7 @@ export default function StudentsPage() {
   });
 
   return (
-    <div className="w-full min-h-screen mx-auto py-6 px-4 md:px-10 overflow-auto pb-24">
+    <div className="w-ful min-h-screen mx-auto py-6 px-4 pb-24 w-full">
       {/* Upload Section */}
       <h1 className="font-bold text-3xl text-grey-900 mb-4">Students</h1>
 
@@ -270,11 +270,8 @@ export default function StudentsPage() {
       <div
         className="
           bg-white 
-          w-full 
-          max-w-[1400px] 
-          mx-auto 
           p-4 
-          md:p-6 
+          w-full
           rounded-lg 
           shadow-sm 
           border 
@@ -282,12 +279,12 @@ export default function StudentsPage() {
           flex 
           flex-col 
           md:flex-row
-          items-start
+          items-center
           gap-4
           md:gap-8
         "
       >
-        <div className="flex-1 w-full">
+        <div className="w-full">
           <h2 className="text-xl font-bold text-grey-900 mb-2">
             Upload Students
           </h2>
@@ -308,7 +305,7 @@ export default function StudentsPage() {
           </div>
         </div>
 
-        <div className="flex-1 mt-4 md:mt-0 items-center">
+        <div className=" mt-4 md:mt-0 items-center w-full">
           <div className="text-gray-500 text-sm space-y-1">
             <p>✅ CSV format with headers</p>
             <p>✅ Required columns: Name, Grade, School and Instrument </p>
@@ -318,7 +315,7 @@ export default function StudentsPage() {
       </div>
 
       {/* Students List */}
-      <div className="bg-white p-4 md:p-6 mt-6 rounded-lg shadow border border-gray-300">
+      <div className="bg-white w-full p-4 p-6 mt-6 rounded-lg shadow border border-gray-300">
         {/* CHANGED: stacked on mobile, row on md+ */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
           <div>
