@@ -38,6 +38,10 @@ export default function StudentsPage() {
   });
   const [showAddModal, setShowAddModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+
+  //pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const studentsPerPage = 4;
   useEffect(() => {
     if (user) {
       fetchStudents();
@@ -261,8 +265,32 @@ export default function StudentsPage() {
     return nameMatch;
   });
 
+  //Pagination Logic
+  const indexOfLastStudent = currentPage * studentsPerPage;
+  const indexOfFirstStudent = indexOfLastStudent - studentsPerPage;
+  const paginatedStudents = filteredStudents.slice(
+    indexOfFirstStudent,
+    indexOfLastStudent
+  );
+
+  const totalPages = Math.ceil(filteredStudents.length / studentsPerPage);
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
+  const nextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
+
+  const prevPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
   return (
-    <div className="w-ful min-h-screen mx-auto py-6 px-4 pb-24 w-full">
+    <div className="w-ful min-h-screen mx-auto py-6 px-10 pb-24 w-[1000px]">
       {/* Upload Section */}
       <h1 className="font-bold text-3xl text-grey-900 mb-4">Students</h1>
 
@@ -368,7 +396,7 @@ export default function StudentsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredStudents.map((student) => {
+                    {paginatedStudents.map((student) => {
                       const isEditing = editRowId === student.id;
                       if (isEditing) {
                         return (
@@ -482,7 +510,7 @@ export default function StudentsPage() {
             </div>
             {/* MOBILE CARD VIEW */}
             <div className="block md:hidden space-y-4">
-              {filteredStudents.map((student) => {
+              {paginatedStudents.map((student) => {
                 const isEditing = editRowId === student.id;
                 if (!isEditing) {
                   // Normal "card" view
@@ -613,10 +641,39 @@ export default function StudentsPage() {
                 }
               })}
             </div>
+            {/* Pagination Controls */}
+            <div className="flex justify-center items-center mt-4 space-x-4">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className={`px-3 py-2 rounded ${
+                  currentPage === 1
+                    ? "bg-grey-900 text-white"
+                    : "bg-grey-900 text-white hover:bg-grey-500"
+                }`}
+              >
+                Previous
+              </button>
+
+              <span className="px-4 py-2 border border-beige-500 rounded">
+                {currentPage}
+              </span>
+
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className={`px-3 py-2 rounded ${
+                  currentPage === totalPages
+                    ? "bg-gray-500 text-white"
+                    : "bg-grey-900 text-white hover:bg-grey-500"
+                }`}
+              >
+                Next
+              </button>
+            </div>
           </>
         )}
       </div>
-
       {/* Render the AddStudentModal if showModal is true  */}
       {showAddModal && (
         <AddStudentModal

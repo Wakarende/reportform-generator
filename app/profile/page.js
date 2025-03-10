@@ -104,23 +104,154 @@ export default function ProfilePage() {
     }
   };
   return (
-    <div className="px-4 mx-auto w-full">
-      <div className="md:bg-white p-4">
-        <div className="hidden md:flex flex items-center justify-between mb-3">
-          <h2 className="text-xl font-bold mb-6">Saved Reports</h2>
-          <button className="flex gap-1 items center justify-center bg-grey-900 px-3 py-2 rounded-lg text-white font-bold text-sm">
-            <Plus
-              size={20}
-              className=" text-white
+    <div className=" p-4 bg-white md:w-[1000px] md:mx-10">
+      <div className="hidden md:flex flex items-center justify-between mb-3 w-full ">
+        <h2 className="text-xl font-bold mb-6">Saved Reports</h2>
+        <button className="flex gap-1 items center justify-center bg-grey-900 px-3 py-2 rounded-lg text-white font-bold text-sm">
+          <Plus
+            size={20}
+            className=" text-white
         "
-            />
+          />
+          <p>New Report</p>
+        </button>
+      </div>
+
+      <div className=" hidden md:flex flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        {/* Search Bar */}
+        <div className="flex items-center bg-white shadow-sm rounded-lg border border-gray-300 px-3 py-2 w-full sm:w-auto sm:justify-center">
+          <input
+            type="text"
+            placeholder="Search by student name..."
+            className="flex-1 outline-none bg-transparent text-sm"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <MagnifyingGlass size={20} className="text-gray-900" />
+        </div>
+        <div className="flex items-center gap-2">
+          <label htmlFor="sortBy" className="text-gray-500 font-medium text-sm">
+            Sort by
+          </label>
+          <select
+            id="sortBy"
+            value={sortOption}
+            onChange={(e) => setSortOption(e.target.value)}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-gray-900 text-sm"
+          >
+            <option value="Latest">Latest</option>
+            <option value="Oldest">Oldest</option>
+          </select>
+        </div>
+      </div>
+
+      {/* === TABLE VIEW FOR TABLET & DESKTOP === */}
+      <div className="hidden md:block overflow-x-auto bg-white shadow-sm rounded-lg border border-gray-200">
+        <table className="w-full text-left">
+          <thead className="border-b-2 border-gray-100 bg-gray-50">
+            <tr>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                Name
+              </th>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                School
+              </th>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                Date
+              </th>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                Year/Grade
+              </th>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                Instrument
+              </th>
+              <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-6 text-center">
+                  Loading...
+                </td>
+              </tr>
+            ) : sortedReports.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-4 py-6 text-center text-gray-500">
+                  No reports found.
+                </td>
+              </tr>
+            ) : (
+              sortedReports.map((report) => (
+                <tr key={report.id} className="border-b">
+                  <td className="px-4 py-3 text-xs font-bold text-gray-900">
+                    {report.studentName || "N/A"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 text-xs">
+                    {report.schoolName || "N/A"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 text-xs">
+                    {report.createdAt
+                      ? report.createdAt.toDate().toLocaleDateString()
+                      : ""}
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 text-xs">
+                    {report.tutorGroup || "N/A"}
+                  </td>
+                  <td className="px-4 py-3 text-gray-500 text-xs">
+                    {report.instrument || "N/A"}
+                  </td>
+                  <td className="px-4 py-3 flex items-center gap-3">
+                    <button
+                      onClick={() => downloadPDF(report)}
+                      className="text-green-600 hover:text-green-800"
+                    >
+                      <DownloadSimple size={20} />
+                      <p className="text-[8px] text-gray-500">PDF</p>
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const docxBlob = await generateDocxBlob(report);
+                        saveAs(docxBlob, `${report.studentName}_report.docx`);
+                      }}
+                      className="text-blue-600 hover:text-blue-800"
+                    >
+                      <DownloadSimple size={20} />
+                      <p className="text-[8px] text-gray-500">DOCX</p>
+                    </button>
+                    <button
+                      className="text-redder"
+                      onClick={() => deleteReport(report.id)}
+                    >
+                      <Trash size={20} />
+                      <p className="uppercase text-[8px] text-grey-500">
+                        Delete
+                      </p>
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* === MOBILE CARD VIEW === */}
+      <div className="md:hidden bg-white  rounded-lg shadow-sm p-4 w-screen max-w-lg mx-auto ">
+        {/* Header with Button */}
+        <div className="flex flex-row items-center justify-between mb-4">
+          <h2 className="text-lg font-bold">Saved Reports</h2>
+          <button className="flex gap-1 items-center justify-center bg-gray-900 px-3 py-2 rounded-lg text-white font-bold text-sm mt-2 sm:mt-0">
+            <Plus size={20} className="text-white" />
             <p>New Report</p>
           </button>
         </div>
-
-        <div className=" hidden md:flex flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        {/* Search & Sorting */}
+        <div className="flex flex-col gap-4 mb-4">
           {/* Search Bar */}
-          <div className="flex items-center bg-white shadow-sm rounded-lg border border-gray-300 px-3 py-2 w-full sm:w-auto sm:justify-center">
+          <div className="flex items-center  shadow-sm rounded-lg border border-beige-500 px-4 py-3 w-full">
             <input
               type="text"
               placeholder="Search by student name..."
@@ -130,18 +261,20 @@ export default function ProfilePage() {
             />
             <MagnifyingGlass size={20} className="text-gray-900" />
           </div>
-          <div className="flex items-center gap-2">
+
+          {/* Sorting */}
+          <div className="flex items-center gap-2 ">
             <label
               htmlFor="sortBy"
               className="text-gray-500 font-medium text-sm"
             >
-              Sort by
+              Sort by:
             </label>
             <select
               id="sortBy"
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-gray-900 text-sm"
+              className="border border-gray-300 rounded-md px-4 py-2 text-gray-900 text-sm bg-white"
             >
               <option value="Latest">Latest</option>
               <option value="Oldest">Oldest</option>
@@ -149,227 +282,85 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* === TABLE VIEW FOR TABLET & DESKTOP === */}
-        <div className="hidden md:block overflow-x-auto bg-white shadow-sm rounded-lg border border-gray-200">
-          <table className="w-full text-left">
-            <thead className="border-b-2 border-gray-100 bg-gray-50">
-              <tr>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  Name
-                </th>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  School
-                </th>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  Date
-                </th>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  Year/Grade
-                </th>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  Instrument
-                </th>
-                <th className="px-4 py-3 text-gray-500 text-xs font-semibold">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-6 text-center">
-                    Loading...
-                  </td>
-                </tr>
-              ) : sortedReports.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={6}
-                    className="px-4 py-6 text-center text-gray-500"
-                  >
-                    No reports found.
-                  </td>
-                </tr>
-              ) : (
-                sortedReports.map((report) => (
-                  <tr key={report.id} className="border-b">
-                    <td className="px-4 py-3 text-xs font-bold text-gray-900">
+        {/* Reports List */}
+        <div className="space-y-4 pb-24">
+          {loading ? (
+            <p className="text-center text-gray-500">Loading...</p>
+          ) : sortedReports.length === 0 ? (
+            <p className="text-center text-gray-500">No reports found.</p>
+          ) : (
+            sortedReports.map((report) => (
+              <div
+                key={report.id}
+                className="bg-white rounded-lg p-5 border border-grey-300"
+              >
+                {/* Report Header */}
+                <div className="flex justify-between items-center">
+                  <div>
+                    <p className="font-bold text-gray-900">
                       {report.studentName || "N/A"}
-                    </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
-                      {report.schoolName || "N/A"}
-                    </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
-                      {report.createdAt
-                        ? report.createdAt.toDate().toLocaleDateString()
-                        : ""}
-                    </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
-                      {report.tutorGroup || "N/A"}
-                    </td>
-                    <td className="px-4 py-3 text-gray-500 text-xs">
-                      {report.instrument || "N/A"}
-                    </td>
-                    <td className="px-4 py-3 flex items-center gap-3">
-                      <button
-                        onClick={() => downloadPDF(report)}
-                        className="text-green-600 hover:text-green-800"
-                      >
-                        <DownloadSimple size={20} />
-                        <p className="text-[8px] text-gray-500">PDF</p>
-                      </button>
-                      <button
-                        onClick={async () => {
-                          const docxBlob = await generateDocxBlob(report);
-                          saveAs(docxBlob, `${report.studentName}_report.docx`);
-                        }}
-                        className="text-blue-600 hover:text-blue-800"
-                      >
-                        <DownloadSimple size={20} />
-                        <p className="text-[8px] text-gray-500">DOCX</p>
-                      </button>
-                      <button
-                        className="text-redder"
-                        onClick={() => deleteReport(report.id)}
-                      >
-                        <Trash size={20} />
-                        <p className="uppercase text-[8px] text-grey-500">
-                          Delete
-                        </p>
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    </p>
+                  </div>
+                  <p className="text-sm text-gray-500 font-semibold text-right">
+                    {report.createdAt
+                      ? report.createdAt.toDate().toLocaleDateString()
+                      : ""}
+                  </p>
+                </div>
 
-        {/* === MOBILE CARD VIEW === */}
-        <div className="md:hidden bg-white border border-beige-500 rounded-lg shadow-sm p-4 w-screen max-w-lg mx-auto ">
-          {/* Header with Button */}
-          <div className="flex flex-row items-center justify-between mb-4">
-            <h2 className="text-lg font-bold">Saved Reports</h2>
-            <button className="flex gap-1 items-center justify-center bg-gray-900 px-3 py-2 rounded-lg text-white font-bold text-sm mt-2 sm:mt-0">
-              <Plus size={20} className="text-white" />
-              <p>New Report</p>
-            </button>
-          </div>
-          {/* Search & Sorting */}
-          <div className="flex flex-col gap-4 mb-4">
-            {/* Search Bar */}
-            <div className="flex items-center  shadow-sm rounded-lg border border-beige-500 px-4 py-3 w-full">
-              <input
-                type="text"
-                placeholder="Search by student name..."
-                className="flex-1 outline-none bg-transparent text-sm"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-              <MagnifyingGlass size={20} className="text-gray-900" />
-            </div>
-
-            {/* Sorting */}
-            <div className="flex items-center gap-2 justify-center">
-              <label
-                htmlFor="sortBy"
-                className="text-gray-500 font-medium text-sm"
-              >
-                Sort by:
-              </label>
-              <select
-                id="sortBy"
-                value={sortOption}
-                onChange={(e) => setSortOption(e.target.value)}
-                className="border border-gray-300 rounded-md px-4 py-2 text-gray-900 text-sm bg-white"
-              >
-                <option value="Latest">Latest</option>
-                <option value="Oldest">Oldest</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Reports List */}
-          <div className="space-y-4 pb-24">
-            {loading ? (
-              <p className="text-center text-gray-500">Loading...</p>
-            ) : sortedReports.length === 0 ? (
-              <p className="text-center text-gray-500">No reports found.</p>
-            ) : (
-              sortedReports.map((report) => (
-                <div
-                  key={report.id}
-                  className="bg-white rounded-lg p-5 border border-grey-300"
-                >
-                  {/* Report Header */}
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-gray-900">
-                        {report.studentName || "N/A"}
+                {/* Report Details */}
+                <div className="text-sm">
+                  <p className="text-sm text-grey-500 mb-4">
+                    {report.schoolName || "N/A"}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex flex-col">
+                      <p className="text-grey-500">Year/Grade</p>
+                      <p className="text-grey-900">
+                        {report.tutorGroup || "N/A"}
                       </p>
                     </div>
-                    <p className="text-sm text-gray-500 font-semibold text-right">
-                      {report.createdAt
-                        ? report.createdAt.toDate().toLocaleDateString()
-                        : ""}
-                    </p>
-                  </div>
-
-                  {/* Report Details */}
-                  <div className="text-sm">
-                    <p className="text-sm text-grey-500 mb-4">
-                      {report.schoolName || "N/A"}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <div className="flex flex-col">
-                        <p className="text-grey-500">Year/Grade</p>
-                        <p className="text-grey-900">
-                          {report.tutorGroup || "N/A"}
-                        </p>
-                      </div>
-                      <div className="flex flex-col">
-                        <p className="text-grey-500">Instrument</p>
-                        <p className="text-grey-900">
-                          {" "}
-                          {report.instrument || "N/A"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex mt-4 justify-between">
-                    <button
-                      className="bg-redder text-white px-3 py-2 rounded-md flex items-center gap-1 font-bold text-sm"
-                      onClick={() => deleteReport(report.id)}
-                    >
-                      <Trash size={18} />
-                      <p>Delete</p>
-                    </button>
-                    <div className="flex">
-                      <button
-                        onClick={() => downloadPDF(report)}
-                        className="flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-200 transition shadow-sm"
-                      >
-                        <DownloadSimple size={18} className="text-gray-700" />{" "}
-                        PDF
-                      </button>
-                      <button
-                        onClick={async () => {
-                          const docxBlob = await generateDocxBlob(report);
-                          saveAs(docxBlob, `${report.studentName}_report.docx`);
-                        }}
-                        className="flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-200 transition shadow-sm"
-                      >
-                        <DownloadSimple size={18} className="text-gray-700" />{" "}
-                        DOCX
-                      </button>
+                    <div className="flex flex-col">
+                      <p className="text-grey-500">Instrument</p>
+                      <p className="text-grey-900">
+                        {" "}
+                        {report.instrument || "N/A"}
+                      </p>
                     </div>
                   </div>
                 </div>
-              ))
-            )}
-          </div>
+
+                {/* Action Buttons */}
+                <div className="flex mt-4 justify-between">
+                  <button
+                    className="bg-redder text-white px-3 py-2 rounded-md flex items-center gap-1 font-bold text-sm"
+                    onClick={() => deleteReport(report.id)}
+                  >
+                    <Trash size={18} />
+                    <p>Delete</p>
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => downloadPDF(report)}
+                      className="flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-200 transition shadow-sm"
+                    >
+                      <DownloadSimple size={18} className="text-gray-700" /> PDF
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const docxBlob = await generateDocxBlob(report);
+                        saveAs(docxBlob, `${report.studentName}_report.docx`);
+                      }}
+                      className="flex items-center gap-1 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-200 transition shadow-sm"
+                    >
+                      <DownloadSimple size={18} className="text-gray-700" />{" "}
+                      DOCX
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

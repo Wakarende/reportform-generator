@@ -56,7 +56,7 @@ function FormProgress({ currentStep, steps }) {
   return (
     <div className="mb-4">
       {/* Desktop View */}
-      <div className="hidden md:flex justify-between items-center">
+      <div className="hidden md:flex justify-between items-center w-full">
         {steps.map((step, index) => (
           <React.Fragment key={step}>
             <div className="flex flex-col items-center">
@@ -85,7 +85,7 @@ function FormProgress({ currentStep, steps }) {
       </div>
 
       {/* Mobile View */}
-      <div className="md:hidden flex items-center justify-between px-4">
+      <div className="md:hidden flex items-center justify-between ">
         <div>
           <p className="text-sm  text-grey-500">
             Step {currentStep + 1} of {steps.length}
@@ -199,7 +199,7 @@ export default function ReportForm({ preferredName }) {
           ...doc.data(),
         }));
 
-        console.log("Unsorted", groups);
+        // console.log("Unsorted", groups);
         // groups.sort((a, b) => a.label.localeCompare(b.label));
         groups.sort((a, b) => {
           // If label is "Year 1", "Year 2", "Year 10", etc.
@@ -222,7 +222,7 @@ export default function ReportForm({ preferredName }) {
           return numA - numB;
         });
 
-        console.log("Sorted", groups);
+        // console.log("Sorted", groups);
         setTutorGroups(groups);
       } catch (err) {
         console.error("Failed to fetch tutor groups", err);
@@ -259,8 +259,6 @@ export default function ReportForm({ preferredName }) {
 
   // Quick form validation
   const validateForm = () => {
-    // We'll make tutorComment optional.
-    // If you want *all* fields required, remove the "tutorComment" filter.
     const requiredKeys = Object.keys(formData).filter(
       (key) => key !== "tutorComment"
     );
@@ -275,60 +273,114 @@ export default function ReportForm({ preferredName }) {
   const prevStep = () => setCurrentStep((prev) => Math.max(0, prev - 1));
 
   // Final step: Generate preview & store in bulk
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) {
-      setError("Please fill in all required fields.");
+    console.log("handleSubmit triggered!");
+
+    if (!user) {
+      console.error("❌ No authenticated user found!");
       return;
     }
 
-    if (!selectSchool) {
-      setError("Please select a school.");
-      return;
-    }
+    console.log("User ID:", user.uid);
 
     const school = schools.find((s) => s.id === selectSchool);
     if (!school) {
-      setError("School not found.");
+      console.error("❌ School not found!");
       return;
     }
 
-    // Merge data
-    const reportData = {
-      ...formData,
-      logo: school.logo || null,
-      schoolName: school.name || "N/A",
-      tutorName: preferredName || user?.displayName || "N/A",
+    const studentData = {
+      name: formData.studentName.trim(),
+      grade: formData.tutorGroup.trim(),
+      school: school.name.trim(),
+      instrument: formData.instrument.trim(),
+      lastReport: serverTimestamp(),
+      reports: [],
     };
 
-    if (user?.uid && studentId) {
-      try {
-        await addDoc(collection(db, "users", user.uid, "reports"), {
+    let studentDocRef = null;
+
+    try {
+      console.log("Checking if student exists...");
+      const studentsCollection = collection(db, "users", user.uid, "students");
+      const querySnapshot = await getDocs(studentsCollection);
+
+      let existingStudent = null;
+      querySnapshot.forEach((doc) => {
+        const student = doc.data();
+        if (
+          student.name === studentData.name &&
+          student.school === studentData.school &&
+          student.grade === studentData.grade &&
+          student.instrument === studentData.instrument
+        ) {
+          existingStudent = doc;
+        }
+      });
+
+      if (existingStudent) {
+        console.log("Student already exists", existingStudent.id);
+        studentDocRef = existingStudent.ref;
+      } else {
+        console.log("Adding new student to Firestore..");
+        studentDocRef = await addDoc(studentsCollection, studentData);
+        console.log("New student added:", studentDocRef.id);
+      }
+
+      const reportData = {
+        ...formData,
+        logo: school.logo || "/assets/default-logo.png",
+        schoolName: school.name || "N/A",
+        tutorName: preferredName || user.displayName || "N/A",
+      };
+
+      console.log("🚀 Preparing to save report:", reportData);
+
+      if (!user.uid) {
+        console.error("ERROR: No user ID found. Cannot save to Firestore.");
+        return;
+      }
+
+      console.log("🔥 Attempting to save report to Firestore...");
+
+      const docRef = await addDoc(
+        collection(db, "users", user.uid, "reports"),
+        {
           ...reportData,
           createdAt: serverTimestamp(),
-        });
-        console.log("Report added to Firestore");
+        }
+      );
 
-        const studentRef = doc(db, "users", user, uid, "students", studentId);
+      console.log("Report successfully saved! Report ID:", docRef.id);
+
+      if (studentId) {
+        console.log("📌 Updating lastReport for student:", studentId);
+        const studentRef = doc(db, "users", user.uid, "students", studentId);
         await updateDoc(studentRef, {
           lastReport: serverTimestamp(),
         });
-        console.log("Student lastReport udpated");
-      } catch (err) {
-        console.error("Error adding report to Firestore:", err);
+        console.log("📌 Student lastReport updated.");
+      } else {
+        console.log(
+          "⚠️ No studentId found, skipping student lastReport update."
+        );
       }
+
+      // Prepare for preview
+      setPreview(reportData);
+      setBulkReports((prev) => [...prev, reportData]);
+
+      // Reset form if you'd like
+      setFormData(initialFormData);
+      setError("");
+
+      setCurrentStep(3);
+      console.log("moving to step 3: Download report");
+    } catch (err) {
+      console.error("❌ Firebase Save Error:", err);
     }
-
-    // Prepare for preview
-    setPreview(reportData);
-    setBulkReports((prev) => [...prev, reportData]);
-
-    // Reset form if you'd like
-    setFormData(initialFormData);
-    setError("");
-
-    // Move to final step (Download)
-    setCurrentStep(3);
   };
 
   //Bulk download (all generated DOCX reports)
@@ -386,7 +438,7 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-xl mx-auto my-10 h-auto pb-24">
+    <div className="bg-white p-6 rounded-lg shadow-lg w-full my-10 h-auto pb-24">
       <h1 className="font-bold sm:text-xl text-center mb-8 text-4xl text-nowrap">
         Create Student Report
       </h1>
@@ -442,11 +494,11 @@ export default function ReportForm({ preferredName }) {
                   <label
                     key={school.id}
                     className={`flex items-center gap-3 px-4 py-3 border rounded-lg cursor-pointer 
-        ${
-          selectSchool === school.id
-            ? "border-grey-900 bg-gray-100"
-            : "border-beige-500 hover:border-grey-900"
-        }`}
+                ${
+                  selectSchool === school.id
+                    ? "border-grey-900 bg-gray-100"
+                    : "border-beige-500 hover:border-grey-900"
+                }`}
                   >
                     <input
                       type="radio"
