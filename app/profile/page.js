@@ -32,6 +32,10 @@ export default function ProfilePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("Latest");
 
+  //Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const reportsPerPage = 8;
+
   const router = useRouter;
   useEffect(() => {
     if (!user) return;
@@ -103,6 +107,27 @@ export default function ProfilePage() {
       console.error("Error deleting report:", error);
     }
   };
+
+  //Pagination
+  const indexOfLastReport = currentPage * reportsPerPage;
+  const indexOfFirstReport = indexOfLastReport - reportsPerPage;
+
+  // Get the reports for the current page (apply pagination AFTER filtering & sorting)
+  const paginatedReports = sortedReports.slice(
+    indexOfFirstReport,
+    indexOfLastReport
+  );
+
+  // Total number of pages
+  const totalPages = Math.ceil(sortedReports.length / reportsPerPage);
+
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
+
   return (
     <div className=" p-4 bg-white md:w-[1000px] md:mx-10">
       <div className="hidden md:flex flex items-center justify-between mb-3 w-full ">
@@ -184,7 +209,7 @@ export default function ProfilePage() {
                 </td>
               </tr>
             ) : (
-              sortedReports.map((report) => (
+              paginatedReports.map((report) => (
                 <tr key={report.id} className="border-b">
                   <td className="px-4 py-3 text-xs font-bold text-gray-900">
                     {report.studentName || "N/A"}
@@ -289,7 +314,7 @@ export default function ProfilePage() {
           ) : sortedReports.length === 0 ? (
             <p className="text-center text-gray-500">No reports found.</p>
           ) : (
-            sortedReports.map((report) => (
+            paginatedReports.map((report) => (
               <div
                 key={report.id}
                 className="bg-white rounded-lg p-5 border border-grey-300"
@@ -361,7 +386,66 @@ export default function ProfilePage() {
               </div>
             ))
           )}
+          {/* Mobile Pagination  */}
+          <div className="flex justify-center items-center mt-6 space-x-4">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 rounded ${
+                currentPage === 1
+                  ? "bg-grey-500 text-white cursor-not-allowed"
+                  : "bg-grey-900 text-white hover:bg-grey-500"
+              }`}
+            >
+              Previous
+            </button>
+            <span className="px-4 py-2 border border-gray-300 rounded">
+              {currentPage}
+            </span>
+
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className={`px-4 py-2 rounded ${
+                currentPage === totalPages
+                  ? "bg-grey-500 text-white cursor-not-allowed"
+                  : "bg-grey-900 text-white hover:bg-grey-500"
+              }`}
+            >
+              Next
+            </button>
+          </div>
         </div>
+      </div>
+      {/* Pagination Controls */}
+      <div className="flex justify-center items-center mt-6 space-x-4">
+        <button
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
+          className={`px-4 py-2 rounded ${
+            currentPage === 1
+              ? "bg-grey-500 text-white cursor-not-allowed"
+              : "bg-grey-900 text-white hover:bg-grey-500"
+          }`}
+        >
+          Previous
+        </button>
+
+        <span className="px-4 py-2 border border-gray-300 rounded">
+          {currentPage}
+        </span>
+
+        <button
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
+          className={`px-4 py-2 rounded ${
+            currentPage === totalPages
+              ? "bg-grey-500 text-white cursor-not-allowed"
+              : "bg-grey-900 text-white hover:bg-grey-500"
+          }`}
+        >
+          Next
+        </button>
       </div>
     </div>
   );
