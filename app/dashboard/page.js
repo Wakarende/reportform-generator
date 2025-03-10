@@ -43,42 +43,24 @@ export default function DashboardPage() {
     },
   ];
 
-  const recentStudents = [
-    {
-      id: 1,
-      name: "Janea",
-      school: "Nairobi International School",
-      instrument: "Violin",
-      date: "Feb 27",
-    },
-    {
-      id: 2,
-      name: "Janice",
-      school: "Nairobi International School",
-      instrument: "Flute",
-      date: "Feb 27",
-    },
-    {
-      id: 3,
-      name: "Jane",
-      school: "Viraj",
-      instrument: "Flute",
-      date: "Feb 27",
-    },
-    {
-      id: 4,
-      name: "Janice",
-      school: "Nairobi International School",
-      instrument: "Flute",
-      date: "Feb 27",
-    },
-  ];
+  const db = getFirestore(getApp());
 
   useEffect(() => {
     if (!user) return;
 
+    const fetchStudents = async () => {
+      const studentsCollection = collection(db, "users", user.uid, "students");
+      const snapshot = await getDocs(studentsCollection);
+      const studentList = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
+
+      setTotalStudents(studentList.length);
+    };
+
     const fetchData = async () => {
-      const db = getFirestore(getApp());
+      // const db = getFirestore(getApp());
       const reportsRef = collection(db, "users", user.uid, "reports");
 
       try {
@@ -90,11 +72,6 @@ export default function DashboardPage() {
         }));
 
         setTotalReports(reports.length);
-
-        const uniqueStudents = new Set(
-          reports.map((report) => report.studentName)
-        );
-        setTotalStudents(uniqueStudents.size);
 
         const sortedReports = reports
           .sort((a, b) => b.createdAt.toDate() - a.createdAt.toDate()) // Sort by latest date
@@ -118,6 +95,7 @@ export default function DashboardPage() {
       }
     };
     fetchData();
+    fetchStudents();
   }),
     [user];
 
