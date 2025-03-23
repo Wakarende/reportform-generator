@@ -32,7 +32,7 @@ export default function Sidebar() {
 
   const handleSignOut = async () => {
     await signOut(auth);
-    router.push("/login");
+    router.push("/");
   };
 
   // Detect screen size on mount and resize
@@ -48,7 +48,7 @@ export default function Sidebar() {
       {isDesktop ? (
         <aside
           className={`bg-grey-900 min-h-screen p-4 flex flex-col flex-shrink-0 justify-between transition-all duration-300 ${
-            isOpen ? "w-[300px]" : "w-[100px]"
+            isOpen ? "w-[250px]" : "w-[100px]"
           }`}
         >
           <nav>

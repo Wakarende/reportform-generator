@@ -290,16 +290,14 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="w-ful min-h-screen mx-auto py-6 px-10 pb-24 w-[1000px]">
+    <div className="w-full min-h-screen max-w-7xl mx-auto py-6 px-10 sm:pb-24">
       {/* Upload Section */}
       <h1 className="font-bold text-3xl text-grey-900 mb-4">Students</h1>
-
-      {/* CHANGED: made container responsive */}
       <div
         className="
-          bg-white 
+         bg-white 
           p-4 
-          w-full
+          w-[1000px]
           rounded-lg 
           shadow-sm 
           border 
@@ -343,7 +341,7 @@ export default function StudentsPage() {
       </div>
 
       {/* Students List */}
-      <div className="bg-white w-full p-4 p-6 mt-6 rounded-lg shadow border border-gray-300">
+      <div className="bg-white w-full  p-6 mt-6 rounded-lg shadow-sm border border-beige-500 mx-auto">
         {/* CHANGED: stacked on mobile, row on md+ */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
           <div>
@@ -646,7 +644,7 @@ export default function StudentsPage() {
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className={`px-3 py-2 rounded ${
+                className={`px-3 py-2 rounded-lg ${
                   currentPage === 1
                     ? "bg-grey-900 text-white"
                     : "bg-grey-900 text-white hover:bg-grey-500"
@@ -655,14 +653,14 @@ export default function StudentsPage() {
                 Previous
               </button>
 
-              <span className="px-4 py-2 border border-beige-500 rounded">
+              <span className="px-4 py-2 border border-grey-900 rounded">
                 {currentPage}
               </span>
 
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className={`px-3 py-2 rounded ${
+                className={`px-3 py-2 rounded-lg ${
                   currentPage === totalPages
                     ? "bg-gray-500 text-white"
                     : "bg-grey-900 text-white hover:bg-grey-500"

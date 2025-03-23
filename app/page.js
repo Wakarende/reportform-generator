@@ -1,14 +1,30 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { auth } from "../firebase";
 import Footer from "./components/index/Footer";
 import Button from "./components/ui/button";
 import Image from "next/image";
 import { ArrowRight, ClipboardCheck, Download, LineChart } from "lucide-react";
 import { Clipboard } from "@phosphor-icons/react";
 import FeatureCard from "./components/index/FeatureCard";
+import { signInAnonymously } from "firebase/auth";
 
 export default function Home() {
-  console.log("Clipboard check", ClipboardCheck);
+  const router = useRouter();
+
+  const handleGuestLogin = async () => {
+    try {
+      const result = await signInAnonymously(auth);
+      console.log("Guest login result", result.user.uid);
+
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Error signing in as guest", error);
+    }
+  };
+
+  // console.log("Clipboard check", ClipboardCheck);
   return (
     <div className="flex flex-col min-h-screen w-screen">
       {/* <Navbar /> */}
@@ -24,10 +40,18 @@ export default function Home() {
                 Create comprehensive student progress reports quickly and
                 easily. Download in PDF or Word format for your records.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
+              <div className="flex flex-col gap-4 pt-4">
                 <Link href="/login">
                   <button className="flex gap-2 items-center justify-center px-6 py-3 bg-grey-900  text-white rounded-md font-medium text-lg hover:bg-grey-500 transition-colors text-center text-nowrap">
                     Get Started <ArrowRight />
+                  </button>
+                </Link>
+                <Link href={"/#"}>
+                  <button
+                    onClick={handleGuestLogin}
+                    className="flex gap-2 items-center justify-center px-6 py-3 bg-grey-900  text-white rounded-md font-medium text-lg hover:bg-grey-500 transition-colors text-center text-nowrap"
+                  >
+                    Try Demo <ArrowRight />
                   </button>
                 </Link>
               </div>
@@ -140,7 +164,7 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      {/* <CtaSection
+      {/* <CtaSectionCl
         title="Ready to streamline your reporting process?"
         description="Join music tutors who save hours on administrative tasks."
         buttonText="Get Started Now"

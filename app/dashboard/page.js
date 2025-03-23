@@ -118,7 +118,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen px-3 py-6 w-full mx-auto pb-24">
+    <div className="min-h-screen px-10 py-6 w-full mx-auto pb-24">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}

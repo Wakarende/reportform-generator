@@ -14,26 +14,58 @@ export default function TutorNameProvider({ children }) {
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
+    // const fetchUserDoc = async () => {
+    //   if (!user) {
+    //     // Not logged in
+    //     setLoading(false);
+    //     return;
+    //   }
+    //   const ref = doc(db, "users", user.uid);
+    //   const snapshot = await getDoc(ref);
+    //   if (snapshot.exists()) {
+    //     const data = snapshot.data();
+    //     // If there's a preferredName, use it; otherwise show the modal
+    //     if (data.tutorName) {
+    //       setPreferredName(data.tutorName);
+    //     } else {
+    //       setShowModal(true);
+    //     }
+    //   } else {
+    //     // No doc => user is new => show the modal
+    //     setShowModal(true);
+    //   }
+    //   setLoading(false);
+    // };
+
     const fetchUserDoc = async () => {
       if (!user) {
-        // Not logged in
         setLoading(false);
         return;
       }
+
+      const isGuest = user.isAnonymous;
+
+      if (isGuest) {
+        console.log("Guest user detected. Skipping Firestore query.");
+        setPreferredName("Guest Tutor");
+        setLoading(false);
+        return;
+      }
+
       const ref = doc(db, "users", user.uid);
       const snapshot = await getDoc(ref);
+
       if (snapshot.exists()) {
         const data = snapshot.data();
-        // If there's a preferredName, use it; otherwise show the modal
         if (data.tutorName) {
           setPreferredName(data.tutorName);
         } else {
           setShowModal(true);
         }
       } else {
-        // No doc => user is new => show the modal
         setShowModal(true);
       }
+
       setLoading(false);
     };
 
