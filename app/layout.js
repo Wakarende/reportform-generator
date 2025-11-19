@@ -26,12 +26,16 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <div className="flex">
+        <div className="flex w-full min-h-screen">
           {showSidebar && <Sidebar />}
-          <AuthProvider
-            className={`content ${showSidebar ? "with-sidebar" : ""}`}
-          >
-            <div className="mt-10">{children}</div>
+          <AuthProvider>
+            <main
+              className={`flex-1 mt-10 ${
+                showSidebar ? "with-sidebar" : ""
+              }`}
+            >
+              {children}
+            </main>
           </AuthProvider>
         </div>
       </body>

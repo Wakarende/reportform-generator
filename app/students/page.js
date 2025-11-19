@@ -291,7 +291,7 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="w-full min-h-screen py-6 px-10 sm:pb-24">
+    <div className="min-h-screen px-10 py-6 w-full mx-auto pb-24">
       {/* Upload Section */}
       <h1 className="font-bold text-3xl text-grey-900 mb-6">Students</h1>
       

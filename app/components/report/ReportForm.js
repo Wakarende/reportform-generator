@@ -468,7 +468,7 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="w-full min-h-screen mx-auto px-10 py-6">
+    <div className="w-full min-h-screen mx-auto py-6">
       <h1 className="font-bold mb-8 text-3xl text-nowrap">
         Create Student Report
       </h1>

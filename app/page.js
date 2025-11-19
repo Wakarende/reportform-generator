@@ -6,9 +6,68 @@ import Footer from "./components/index/Footer";
 import Button from "./components/ui/button";
 import Image from "next/image";
 import { ArrowRight, ClipboardCheck, Download, LineChart } from "lucide-react";
-import { Clipboard } from "@phosphor-icons/react";
 import FeatureCard from "./components/index/FeatureCard";
 import { signInAnonymously } from "firebase/auth";
+import { motion } from "framer-motion";
+
+const heroIntro = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: "easeOut" },
+  },
+};
+
+const heroImage = {
+  hidden: { opacity: 0, scale: 0.92 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { delay: 0.2, duration: 0.8, ease: "easeOut" },
+  },
+};
+
+const scrollReveal = {
+  hidden: { opacity: 0, y: 60 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.75, ease: "easeOut" },
+  },
+};
+
+const cardReveal = {
+  hidden: { opacity: 0, y: 25 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut", delay: i * 0.1 },
+  }),
+};
+
+const viewport = { once: true, amount: 0.2 };
+
+const featureData = [
+  {
+    icon: ClipboardCheck,
+    title: "Easy Report Creation",
+    description:
+      "Fill in report forms manually with a clean, intuitive interface designed specifically for music tutors.",
+  },
+  {
+    icon: Download,
+    title: "Multiple Export Formats",
+    description:
+      "Download your completed reports in PDF or Word format, ready to share with students or parents.",
+  },
+  {
+    icon: LineChart,
+    title: "Track Progress",
+    description:
+      "Access all your past reports from one dashboard to monitor student progress over time.",
+  },
+];
 
 export default function Home() {
   const router = useRouter();
@@ -29,10 +88,15 @@ export default function Home() {
     <div className="flex flex-col min-h-screen w-screen">
       {/* <Navbar /> */}
       {/* Hero Section */}
-      <section className="py-16 md:py-24 px-4 ">
+      <motion.section
+        className="py-16 md:py-24 px-4 "
+        initial="hidden"
+        animate="visible"
+        variants={heroIntro}
+      >
         <div className="container mx-auto max-w-6xl">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
+            <motion.div className="space-y-6" variants={heroIntro}>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight text-grey-900 ">
                 Generate Professional Music Tutor Reports
               </h1>
@@ -55,8 +119,8 @@ export default function Home() {
                   </button>
                 </Link>
               </div>
-            </div>
-            <div className="relative">
+            </motion.div>
+            <motion.div className="relative" variants={heroImage}>
               <div className="aspect-video   overflow-hidden">
                 <Image
                   src="/assets/img/preview.png"
@@ -66,12 +130,18 @@ export default function Home() {
                   height={500}
                 />
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
-      </section>
+      </motion.section>
       {/* How It Works Section */}
-      <section className="py-16 px-4 ">
+      <motion.section
+        className="py-16 px-4 "
+        initial="hidden"
+        whileInView="visible"
+        viewport={viewport}
+        variants={scrollReveal}
+      >
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-grey-900 mb-4">
@@ -84,7 +154,14 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className=" bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500">
+            <motion.div
+              className=" bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500"
+              variants={cardReveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              custom={0}
+            >
               <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl font-bold mb-6">
                 1
               </div>
@@ -95,9 +172,16 @@ export default function Home() {
                 Sign in to your account and access your personal dashboard with
                 all your reporting tools.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500">
+            <motion.div
+              className="bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500"
+              variants={cardReveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              custom={1}
+            >
               <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl font-bold mb-6">
                 2
               </div>
@@ -108,9 +192,16 @@ export default function Home() {
                 Fill in the report form with student details, progress notes,
                 and recommendations.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500">
+            <motion.div
+              className="bg-white shadow-lg p-8 rounded-lg shadow-sm border border-beige-500"
+              variants={cardReveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={viewport}
+              custom={2}
+            >
               <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center text-xl font-bold mb-6">
                 3
               </div>
@@ -121,12 +212,18 @@ export default function Home() {
                 Download your report in your preferred format or continue
                 creating reports for other students.
               </p>
-            </div>
+            </motion.div>
           </div>
         </div>
-      </section>
+      </motion.section>
       {/* Features Section */}
-      <section className="py-16 px-4">
+      <motion.section
+        className="py-16 px-4"
+        initial="hidden"
+        whileInView="visible"
+        viewport={viewport}
+        variants={scrollReveal}
+      >
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-grey-900 mb-4">
@@ -138,30 +235,21 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <FeatureCard
-              icon={ClipboardCheck}
-              title="Easy Report Creation"
-              description="Fill in report forms manually with a clean, intuitive interface designed specifically for music tutors."
-              className="animate-fade-in"
-              // delay={100}
-            />
-            <FeatureCard
-              icon={Download}
-              title="Multiple Export Formats"
-              description="Download your completed reports in PDF or Word format, ready to share with students or parents."
-              className="animate-fade-in"
-              // delay={300}
-            />
-            <FeatureCard
-              icon={LineChart}
-              title="Track Progress"
-              description="Access all your past reports from one dashboard to monitor student progress over time."
-              className="animate-fade-in"
-              // delay={500}
-            />
+            {featureData.map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                variants={cardReveal}
+                initial="hidden"
+                whileInView="visible"
+                viewport={viewport}
+                custom={index}
+              >
+                <FeatureCard {...feature} />
+              </motion.div>
+            ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* CTA Section */}
       {/* <CtaSectionCl

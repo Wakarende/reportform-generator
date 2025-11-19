@@ -47,7 +47,7 @@ export default function Sidebar() {
     <>
       {isDesktop ? (
         <aside
-          className={`bg-grey-900 min-h-screen p-4 flex flex-col flex-shrink-0 justify-between transition-all duration-300 ${
+          className={`bg-grey-900 min-h-screen sticky top-0 h-screen p-4 flex flex-col flex-shrink-0 justify-between transition-all duration-300 ${
             isOpen ? "w-[250px]" : "w-[100px]"
           }`}
         >
