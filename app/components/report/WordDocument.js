@@ -32,7 +32,11 @@ export async function generateDocxBlob(reportData) {
   let base64Logo = null;
   if (reportData.logo) {
     try {
-      base64Logo = await fetchImageAsBase64(reportData.logo);
+      if (reportData.logo.startsWith("data:")) {
+        base64Logo = reportData.logo.split(",")[1];
+      } else {
+        base64Logo = await fetchImageAsBase64(reportData.logo);
+      }
     } catch (err) {
       console.warn("Failed to fetch logo:", err);
       base64Logo = null;

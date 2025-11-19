@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { auth, db } from "../../../firebase";
+import { auth, db, storage } from "../../../firebase";
 // Firebase
 import { getApp } from "firebase/app";
 import {
@@ -17,7 +17,7 @@ import {
   orderBy,
 } from "firebase/firestore";
 
-import { Check, DownloadSimple, FilePlus } from "@phosphor-icons/react";
+import { Check, DownloadSimple, FilePlus, Plus } from "@phosphor-icons/react";
 // PDF & file utilities
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
@@ -53,6 +53,8 @@ import { useAuth } from "../../context/AuthContext";
 import MyPdfDocument from "./PdfDocument";
 import { generateDocxBlob } from "./WordDocument";
 import { fromJSON } from "postcss";
+import AddSchoolModal from "./AddSchoolModal";
+import { ref, uploadString, getDownloadURL } from "firebase/storage";
 
 function FormProgress({ currentStep, steps }) {
   return (
@@ -117,6 +119,8 @@ export default function ReportForm({ preferredName }) {
   // Schools
   const [schools, setSchools] = useState([]);
   const [selectSchool, setSelectSchool] = useState(null);
+  const [showAddSchoolModal, setShowAddSchoolModal] = useState(false);
+  const [savingSchool, setSavingSchool] = useState(false);
 
   // Form data
   const initialFormData = {
@@ -237,21 +241,44 @@ export default function ReportForm({ preferredName }) {
     const fetchSchools = async () => {
       setLoading(true);
       try {
-        const schoolsCollection = collection(db, "schools");
-        const schoolsSnapshot = await getDocs(schoolsCollection);
-        const schoolsList = schoolsSnapshot.docs.map((doc) => ({
+        const defaultSnapshot = await getDocs(collection(db, "schools"));
+        const defaultList = defaultSnapshot.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
         }));
-        setSchools(schoolsList);
+
+        let customSchools = [];
+        if (user) {
+          if (user.isAnonymous) {
+            const guestRef = query(
+              collection(db, "guest_schools"),
+              where("uid", "==", user.uid)
+            );
+            const guestSnapshot = await getDocs(guestRef);
+            customSchools = guestSnapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+          } else {
+            const userSchoolsRef = collection(db, "users", user.uid, "schools");
+            const userSnapshot = await getDocs(userSchoolsRef);
+            customSchools = userSnapshot.docs.map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }));
+          }
+        }
+
+        setSchools([...defaultList, ...customSchools]);
       } catch (err) {
         console.error("Failed to fetch schools", err);
       } finally {
         setLoading(false);
       }
     };
+
     fetchSchools();
-  }, [db]);
+  }, [db, user]);
 
   // Common input change handler
   const handleChange = (e) => {
@@ -275,6 +302,52 @@ export default function ReportForm({ preferredName }) {
   const prevStep = () => setCurrentStep((prev) => Math.max(0, prev - 1));
 
   // Final step: Generate preview & store in bulk
+
+  const handleAddSchool = async ({ name, logo }) => {
+    if (!user) {
+      throw new Error("You must be signed in to add a school.");
+    }
+    setSavingSchool(true);
+    try {
+      const isGuest = user.isAnonymous;
+      const schoolCollection = isGuest
+        ? collection(db, "guest_schools")
+        : collection(db, "users", user.uid, "schools");
+
+      const storagePath = `${
+        isGuest ? `guest/${user.uid}` : `users/${user.uid}`
+      }/school-logos/${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const logoRef = ref(storage, storagePath);
+      await uploadString(logoRef, logo, "data_url");
+      const logoUrl = await getDownloadURL(logoRef);
+
+      const docRef = await addDoc(
+        schoolCollection,
+        isGuest
+          ? {
+              name,
+              logo: logoUrl,
+              uid: user.uid,
+              createdAt: serverTimestamp(),
+            }
+          : {
+              name,
+              logo: logoUrl,
+              createdAt: serverTimestamp(),
+            }
+      );
+
+      const newSchool = { id: docRef.id, name, logo: logoUrl };
+      setSchools((prev) => [...prev, newSchool]);
+      setSelectSchool(docRef.id);
+      setShowAddSchoolModal(false);
+    } catch (err) {
+      console.error("Failed to add school:", err);
+      throw err;
+    } finally {
+      setSavingSchool(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -468,10 +541,11 @@ export default function ReportForm({ preferredName }) {
   ];
 
   return (
-    <div className="w-full min-h-screen mx-auto py-6">
-      <h1 className="font-bold mb-8 text-3xl text-nowrap">
-        Create Student Report
-      </h1>
+    <>
+      <div className="w-full min-h-screen mx-auto py-6">
+        <h1 className="font-bold mb-8 text-3xl text-nowrap">
+          Create Student Report
+        </h1>
       <div className="bg-white p-6 rounded-lg border border-beige-500 w-full mx-auto">
         {/* Step Progress (optional UI) */}
         <FormProgress
@@ -514,6 +588,19 @@ export default function ReportForm({ preferredName }) {
                       </option>
                     ))}
                   </select>
+                </div>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mt-2">
+                  <p className="text-sm text-grey-500">
+                    Need a different school?
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddSchoolModal(true)}
+                    className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-beige-500 hover:border-grey-900 text-sm font-semibold"
+                  >
+                    <Plus size={16} />
+                    Add Custom School
+                  </button>
                 </div>
                 {/* Mobile View: Buttons instead of dropdown */}
                 <div className="block md:hidden space-y-3">
@@ -1059,6 +1146,14 @@ export default function ReportForm({ preferredName }) {
           </div>
         )}
       </div>
-    </div>
+      </div>
+      {showAddSchoolModal && (
+        <AddSchoolModal
+          onSave={handleAddSchool}
+          onClose={() => setShowAddSchoolModal(false)}
+          loading={savingSchool}
+        />
+      )}
+    </>
   );
 }
