@@ -1,5 +1,6 @@
 "use client";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
@@ -30,11 +31,11 @@ export default function RootLayout({ children }) {
           {showSidebar && <Sidebar />}
           <AuthProvider>
             <main
-              className={`flex-1 mt-10 ${
-                showSidebar ? "with-sidebar" : ""
-              }`}
+              className={`flex-1 mt-10 ${showSidebar ? "with-sidebar" : ""}`}
             >
               {children}
+              <Analytics />
+              <SpeedInsights />
             </main>
           </AuthProvider>
         </div>
